@@ -1,0 +1,405 @@
+/**
+ * Data Processor for k6 summary data
+ * Transforms k6's handleSummary() output into a structured format for visualization
+ */
+
+/**
+ * Metric types in k6
+ */
+const METRIC_TYPES = {
+  TREND: 'trend',       // Has percentiles (p90, p95, p99), avg, min, max, med
+  RATE: 'rate',         // Has passes, fails, value
+  COUNTER: 'counter',   // Has count, rate
+  GAUGE: 'gauge'        // Has value, min, max
+};
+
+/**
+ * Special metrics that need specific handling
+ */
+const SPECIAL_METRICS = {
+  HTTP_REQ_DURATION: 'http_req_duration',
+  HTTP_REQ_FAILED: 'http_req_failed',
+  HTTP_REQS: 'http_reqs',
+  CHECKS: 'checks',
+  ITERATIONS: 'iterations',
+  VUS: 'vus',
+  VUS_MAX: 'vus_max',
+  DATA_SENT: 'data_sent',
+  DATA_RECEIVED: 'data_received'
+};
+
+/**
+ * Determine the type of a metric based on its properties
+ */
+function getMetricType(metric) {
+  // New format has explicit type property
+  if (metric.type) {
+    return metric.type;
+  }
+
+  // Fall back to old format detection
+  const values = metric.values || metric;
+
+  if (values.hasOwnProperty('passes') && values.hasOwnProperty('fails')) {
+    return METRIC_TYPES.RATE;
+  }
+  if (values.hasOwnProperty('count') && values.hasOwnProperty('rate')) {
+    return METRIC_TYPES.COUNTER;
+  }
+  if (values.hasOwnProperty('avg') || values.hasOwnProperty('p(90)')) {
+    return METRIC_TYPES.TREND;
+  }
+  if (values.hasOwnProperty('value')) {
+    return METRIC_TYPES.GAUGE;
+  }
+  return null;
+}
+
+/**
+ * Categorize metrics by type
+ */
+function categorizeMetrics(metrics) {
+  const categorized = {
+    trends: [],
+    rates: [],
+    counters: [],
+    gauges: []
+  };
+
+  for (const [name, metric] of Object.entries(metrics)) {
+    const type = getMetricType(metric);
+    // Merge name with metric values (handle both old and new formats)
+    const values = metric.values || metric;
+    const metricData = { name, ...values };
+
+    switch (type) {
+      case METRIC_TYPES.TREND:
+      case 'trend':
+        categorized.trends.push(metricData);
+        break;
+      case METRIC_TYPES.RATE:
+      case 'rate':
+        categorized.rates.push(metricData);
+        break;
+      case METRIC_TYPES.COUNTER:
+      case 'counter':
+        categorized.counters.push(metricData);
+        break;
+      case METRIC_TYPES.GAUGE:
+      case 'gauge':
+        categorized.gauges.push(metricData);
+        break;
+    }
+  }
+
+  return categorized;
+}
+
+/**
+ * Helper function to get metric values (handles both old and new k6 formats)
+ * New format: { type: 'trend', values: { avg: 123, ... } }
+ * Old format: { avg: 123, ... }
+ */
+function getMetricValues(metric) {
+  if (!metric) return null;
+  // New format has values property
+  if (metric.values) return metric.values;
+  // Old format has values directly on the metric
+  return metric;
+}
+
+/**
+ * Extract key metrics for summary cards
+ */
+function extractKeyMetrics(metrics) {
+  const httpReqDuration = getMetricValues(
+    metrics[SPECIAL_METRICS.HTTP_REQ_DURATION] ||
+    metrics['http_req_duration']
+  );
+  const httpReqs = getMetricValues(metrics[SPECIAL_METRICS.HTTP_REQS]);
+  const checks = getMetricValues(metrics[SPECIAL_METRICS.CHECKS]);
+  const httpReqFailed = getMetricValues(metrics[SPECIAL_METRICS.HTTP_REQ_FAILED]);
+  const vus = getMetricValues(metrics[SPECIAL_METRICS.VUS]);
+  const vusMax = getMetricValues(metrics[SPECIAL_METRICS.VUS_MAX]);
+  const iterations = getMetricValues(metrics[SPECIAL_METRICS.ITERATIONS]);
+  const dataSent = getMetricValues(metrics[SPECIAL_METRICS.DATA_SENT]);
+  const dataReceived = getMetricValues(metrics[SPECIAL_METRICS.DATA_RECEIVED]);
+
+  return {
+    avgResponseTime: httpReqDuration?.avg || 0,
+    p90ResponseTime: httpReqDuration?.['p(90)'] || 0,
+    p95ResponseTime: httpReqDuration?.['p(95)'] || 0,
+    p99ResponseTime: httpReqDuration?.['p(99)'] || 0,
+    minResponseTime: httpReqDuration?.min || 0,
+    maxResponseTime: httpReqDuration?.max || 0,
+    medResponseTime: httpReqDuration?.med || 0,
+
+    totalRequests: httpReqs?.count || 0,
+    requestRate: httpReqs?.rate || 0,
+
+    checksPassed: checks?.passes || 0,
+    checksFailed: checks?.fails || 0,
+    checksPassRate: checks?.rate ? checks.rate * 100 : (checks?.value ? checks.value * 100 : 0),
+
+    errorCount: httpReqFailed?.passes || 0,
+    errorRate: httpReqFailed?.rate ? httpReqFailed.rate * 100 : (httpReqFailed?.value ? httpReqFailed.value * 100 : 0),
+
+    vus: vus?.value || 0,
+    vusMax: vusMax?.value || vusMax?.max || 0,
+
+    iterations: iterations?.count || 0,
+    iterationRate: iterations?.rate || 0,
+
+    dataSent: dataSent?.count || 0,
+    dataSentRate: dataSent?.rate || 0,
+    dataReceived: dataReceived?.count || 0,
+    dataReceivedRate: dataReceived?.rate || 0
+  };
+}
+
+/**
+ * Recursively count checks in a group hierarchy
+ */
+function countChecksInGroup(group) {
+  let passes = 0;
+  let fails = 0;
+
+  // Count checks in current group
+  if (group.checks) {
+    // Handle both array and object formats
+    const checksArray = Array.isArray(group.checks) ? group.checks : Object.values(group.checks);
+    for (const check of checksArray) {
+      passes += check.passes || 0;
+      fails += check.fails || 0;
+    }
+  }
+
+  // Recursively count checks in sub-groups
+  if (group.groups) {
+    // Handle both array and object formats
+    const groupsArray = Array.isArray(group.groups) ? group.groups : Object.values(group.groups);
+    for (const subGroup of groupsArray) {
+      const subCounts = countChecksInGroup(subGroup);
+      passes += subCounts.passes;
+      fails += subCounts.fails;
+    }
+  }
+
+  return { passes, fails };
+}
+
+/**
+ * Process group hierarchy into a flat array with depth info
+ */
+function processGroups(rootGroup) {
+  const groups = [];
+
+  function traverse(group, depth = 0, parentPath = '') {
+    if (!group.groups) return;
+
+    // Handle both array and object formats
+    const groupsArray = Array.isArray(group.groups) ? group.groups : Object.entries(group.groups).map(([name, data]) => ({ ...data, name }));
+
+    for (const groupData of groupsArray) {
+      const checks = [];
+      const groupName = groupData.name || 'Unnamed Group';
+
+      // Process checks in this group
+      if (groupData.checks) {
+        // Handle both array and object formats
+        const checksArray = Array.isArray(groupData.checks) ? groupData.checks : Object.entries(groupData.checks).map(([name, data]) => ({ ...data, name }));
+
+        for (const checkData of checksArray) {
+          const checkName = checkData.name || 'Unnamed Check';
+          checks.push({
+            name: checkName,
+            passes: checkData.passes || 0,
+            fails: checkData.fails || 0,
+            passRate: ((checkData.passes || 0) / ((checkData.passes || 0) + (checkData.fails || 0))) * 100 || 0
+          });
+        }
+      }
+
+      // Count total checks including sub-groups
+      const totalCounts = countChecksInGroup(groupData);
+
+      groups.push({
+        name: groupName,
+        path: groupData.path || parentPath + '::' + groupName,
+        depth,
+        checks,
+        totalPasses: totalCounts.passes,
+        totalFails: totalCounts.fails,
+        totalPassRate: (totalCounts.passes / (totalCounts.passes + totalCounts.fails)) * 100 || 0,
+        hasSubGroups: groupData.groups && (Array.isArray(groupData.groups) ? groupData.groups.length > 0 : Object.keys(groupData.groups).length > 0)
+      });
+
+      // Recursively process sub-groups
+      traverse(groupData, depth + 1, groupData.path || parentPath + '::' + groupName);
+    }
+  }
+
+  traverse(rootGroup);
+  return groups;
+}
+
+/**
+ * Calculate thresholds status
+ */
+function processThresholds(metrics) {
+  const thresholds = {
+    total: 0,
+    passed: 0,
+    failed: 0,
+    list: []
+  };
+
+  for (const [metricName, metricData] of Object.entries(metrics)) {
+    if (metricData.thresholds) {
+      for (const [thresholdName, thresholdData] of Object.entries(metricData.thresholds)) {
+        thresholds.total++;
+        if (thresholdData.ok) {
+          thresholds.passed++;
+        } else {
+          thresholds.failed++;
+        }
+
+        thresholds.list.push({
+          metric: metricName,
+          threshold: thresholdName,
+          passed: thresholdData.ok
+        });
+      }
+    }
+  }
+
+  return thresholds;
+}
+
+/**
+ * Calculate overall test status
+ */
+function calculateStatus(keyMetrics, thresholds, groups) {
+  // Check if there are failed thresholds
+  if (thresholds.failed > 0) {
+    return 'FAILED';
+  }
+
+  // Check if there are failed checks
+  if (keyMetrics.checksFailed > 0) {
+    return 'FAILED';
+  }
+
+  // Check groups for failures
+  const hasGroupFailures = groups.some(g => g.totalFails > 0);
+  if (hasGroupFailures) {
+    return 'FAILED';
+  }
+
+  return 'PASSED';
+}
+
+/**
+ * Calculate performance grade (A-F) based on response times and error rate
+ */
+function calculatePerformanceGrade(keyMetrics) {
+  let score = 100;
+
+  // Deduct points for slow response times
+  if (keyMetrics.p95ResponseTime > 1000) score -= 30;
+  else if (keyMetrics.p95ResponseTime > 500) score -= 20;
+  else if (keyMetrics.p95ResponseTime > 300) score -= 10;
+
+  // Deduct points for error rate
+  if (keyMetrics.errorRate > 5) score -= 30;
+  else if (keyMetrics.errorRate > 2) score -= 20;
+  else if (keyMetrics.errorRate > 0.5) score -= 10;
+
+  // Deduct points for failed checks
+  if (keyMetrics.checksPassRate < 95) score -= 20;
+  else if (keyMetrics.checksPassRate < 98) score -= 10;
+
+  // Convert score to grade
+  if (score >= 90) return 'A';
+  if (score >= 80) return 'B';
+  if (score >= 70) return 'C';
+  if (score >= 60) return 'D';
+  return 'F';
+}
+
+/**
+ * Main function to process k6 summary data
+ * @param {Object} k6Data - Raw data from k6's handleSummary()
+ * @param {Object} metadata - Additional metadata (gitCommit, environment, etc.)
+ * @returns {Object} Processed data ready for visualization
+ */
+function processK6Data(k6Data, metadata = {}) {
+  if (!k6Data || !k6Data.metrics) {
+    throw new Error('Invalid k6 data: missing metrics');
+  }
+
+  const categorized = categorizeMetrics(k6Data.metrics);
+  const keyMetrics = extractKeyMetrics(k6Data.metrics);
+  const groups = processGroups(k6Data.root_group || {});
+  const thresholds = processThresholds(k6Data.metrics);
+  const status = calculateStatus(keyMetrics, thresholds, groups);
+  const performanceGrade = calculatePerformanceGrade(keyMetrics);
+
+  return {
+    // Metadata
+    timestamp: metadata.timestamp || new Date().toISOString(),
+    testName: metadata.testName || 'k6 Load Test',
+    environment: metadata.environment || 'unknown',
+    gitCommit: metadata.gitCommit || null,
+    gitBranch: metadata.gitBranch || null,
+    buildNumber: metadata.buildNumber || null,
+
+    // Overall status
+    status,
+    performanceGrade,
+    overallScore: status === 'PASSED' ? 100 - (performanceGrade.charCodeAt(0) - 65) * 10 : 0,
+
+    // Key metrics for summary cards
+    keyMetrics,
+
+    // Categorized metrics
+    metrics: categorized,
+
+    // Groups and checks
+    groups,
+
+    // Thresholds
+    thresholds,
+
+    // Raw data (for advanced use cases)
+    raw: k6Data
+  };
+}
+
+// CommonJS exports (for backward compatibility)
+module.exports = {
+  processK6Data,
+  categorizeMetrics,
+  extractKeyMetrics,
+  processGroups,
+  countChecksInGroup,
+  processThresholds,
+  calculateStatus,
+  calculatePerformanceGrade,
+  METRIC_TYPES,
+  SPECIAL_METRICS
+};
+
+// ES module exports (for k6 bundle)
+export {
+  processK6Data,
+  categorizeMetrics,
+  extractKeyMetrics,
+  processGroups,
+  countChecksInGroup,
+  processThresholds,
+  calculateStatus,
+  calculatePerformanceGrade,
+  METRIC_TYPES,
+  SPECIAL_METRICS
+};

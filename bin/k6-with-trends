@@ -1,0 +1,75 @@
+#!/usr/bin/env bash
+# k6-with-trends: Wrapper script for k6 with automatic time-series enhancement
+#
+# Usage: k6-with-trends test.js [k6 options]
+#
+# This script automatically:
+# 1. Runs k6 with JSON output to capture time-series metrics
+# 2. Enhances the generated report with time-series charts
+# 3. Cleans up temporary files
+
+set -e
+
+# Get the directory where this script is located
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Check if k6 is installed
+if ! command -v k6 &> /dev/null; then
+    echo "Error: k6 is not installed or not in PATH"
+    echo "Install k6: https://k6.io/docs/getting-started/installation"
+    exit 1
+fi
+
+# Check if at least one argument provided
+if [ $# -eq 0 ]; then
+    echo "Usage: k6-with-trends <test-script.js> [k6 options]"
+    echo ""
+    echo "Example:"
+    echo "  k6-with-trends test.js"
+    echo "  k6-with-trends test.js --vus 10 --duration 30s"
+    exit 1
+fi
+
+# Temporary file for time-series metrics (hidden with dot prefix)
+METRICS_FILE=".metrics-temp.json"
+
+# Default output file (can be overridden by user)
+REPORT_FILE="report.html"
+
+# Run k6 with JSON output for time-series data
+echo "🚀 Running k6 with time-series data collection..."
+echo ""
+
+k6 run "$@" --out json="$METRICS_FILE"
+
+echo ""
+
+# Check if report was generated
+if [ ! -f "$REPORT_FILE" ]; then
+    echo "⚠️  Warning: report.html was not generated"
+    echo "   Make sure your test script uses htmlReport() in handleSummary()"
+
+    # Clean up metrics file
+    if [ -f "$METRICS_FILE" ]; then
+        rm -f "$METRICS_FILE"
+    fi
+
+    exit 0
+fi
+
+# Check if metrics file exists
+if [ ! -f "$METRICS_FILE" ]; then
+    echo "⚠️  Warning: Metrics file not found, skipping time-series enhancement"
+    exit 0
+fi
+
+# Enhance report with time-series data
+echo "📊 Enhancing report with time-series charts..."
+node "$SCRIPT_DIR/enhance-report.js" "$REPORT_FILE" "$METRICS_FILE"
+
+# Clean up temporary metrics file
+rm -f "$METRICS_FILE"
+
+echo ""
+echo "✅ Complete! Report enhanced with time-series data"
+echo "   Open $REPORT_FILE to view the results"
