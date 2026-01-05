@@ -1,0 +1,1 @@
+# k6-insight-reporter
