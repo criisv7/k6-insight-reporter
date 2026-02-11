@@ -298,12 +298,12 @@ async function main() {
     const size = (fs.statSync(config.output).size / 1024).toFixed(2);
 
     console.log(`✅ Report generated successfully!\n`);
-    console.log(`   Title:  ${config.title}`);
+    console.log(`Title:  ${config.title}`);
     if (config.metadata.environment) {
       console.log(`   Env:    ${config.metadata.environment}`);
     }
     console.log(`\n💡 Open the file in your browser to view the report.`);
-    console.log(`   file://${outputPath}\n`);
+    console.log(`file://${outputPath}\n`);
 
   } catch (error) {
     console.error('Error generating report:', error.message);

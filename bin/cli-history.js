@@ -11,7 +11,7 @@ const program = new Command();
 program
   .name('k6-reporter history')
   .description('Manage test history and trends')
-  .version('1.0.2-beta');
+  .version('1.0.3-beta');
 
 /**
  * List command - Show historical test runs
@@ -46,7 +46,7 @@ program
             console.log(`  Environment: ${options.environment}`);
           }
         }
-        console.log('\nTip: Run a test with --save-history to start tracking.\n');
+        console.log('\nTip: Run a test with k6-with-trends to start tracking.\n');
         db.close();
         process.exit(0);
       }

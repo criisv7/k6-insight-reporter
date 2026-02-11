@@ -153,10 +153,10 @@ function htmlReport(k6Data, options = {}) {
         if (!config.quiet) {
           console.log(`✅ Test results saved to history (ID: ${runId.substring(0, 8)})`);
           if (urlMetricsData) {
-            console.log(`   📊 Saved ${urlMetricsData.length} URL metrics`);
+            console.log(`📊 Saved ${urlMetricsData.length} URL metrics`);
           }
           if (customMetricsData && customMetricsData.length > 0) {
-            console.log(`   🔢 Saved ${customMetricsData.length} custom metrics`);
+            console.log(`🔢 Saved ${customMetricsData.length} custom metrics`);
           }
         }
       } catch (error) {
@@ -272,7 +272,7 @@ function validateK6Data(data) {
 function getVersion() {
   // For ES modules, version should be imported from package.json at build time
   // or hardcoded here. For now, return a default.
-  return '1.0.2-beta';
+  return '1.0.3-beta';
 }
 
 // ES module exports
