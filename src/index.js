@@ -278,8 +278,6 @@ function getVersion() {
 // ES module exports
 export {
   htmlReport,
-  setBaseline,
-  compareReports,
   getVersion
 };
 
