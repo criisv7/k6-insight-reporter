@@ -14,7 +14,7 @@ Transform your k6 test results into beautiful, actionable insights with interact
 
 ## ⚠️ Beta Release Notice
 
-This is a **beta release** (v1.0.0-beta). While the package is functional and tested, some features are still being refined:
+This is a **beta release** (1.0.0-beta). While the package is functional and tested, some features are still being refined:
 
 - ✅ **Stable**: HTML report generation, interactive charts, historical tracking
 - ⚠️ **Beta**: CI/CD integrations, advanced filtering, comparison features

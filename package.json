@@ -1,6 +1,6 @@
 {
   "name": "k6-insight-reporter",
-  "version": "v1.0.0-beta",
+  "version": "1.0.0-beta",
   "type": "module",
   "description": "Comprehensive k6 HTML reporter with interactive visualizations, historical tracking, and CI/CD integration",
   "main": "dist/index.cjs",
