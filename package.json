@@ -32,11 +32,10 @@
     "performance",
     "reporter",
     "html-report",
-    "chart",
-    "visualization",
-    "testing"
+    "stress-testing",
+    "visualization"
   ],
-  "author": "",
+  "author": "Vijay Kumar",
   "license": "MIT",
   "dependencies": {
     "better-sqlite3": "^12.5.0",
@@ -59,10 +58,10 @@
   },
   "repository": {
     "type": "git",
-    "url": ""
+    "url": "git+https://github.com/criisv7/k6-insight-reporter.git"
   },
+  "homepage": "https://github.com/criisv7/k6-insight-reporter#README.md",
   "bugs": {
-    "url": ""
-  },
-  "homepage": ""
+    "url": "https://github.com/criisv7/k6-insight-reporter/issues"
+  }
 }
