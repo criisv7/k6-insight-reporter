@@ -289,13 +289,6 @@ function createVUUtilizationGaugeConfig(processedData) {
   };
 }
 
-// module.exports = {
-//   createChecksPassRateGaugeConfig,
-//   createOverallStatusGaugeConfig,
-//   createThresholdStatusGaugeConfig,
-//   createVUUtilizationGaugeConfig
-// };
-
 // ES module exports (for k6 bundle)
 export {
   createChecksPassRateGaugeConfig,

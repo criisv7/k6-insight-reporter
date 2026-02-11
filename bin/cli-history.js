@@ -11,7 +11,7 @@ const program = new Command();
 program
   .name('k6-reporter history')
   .description('Manage test history and trends')
-  .version('1.0.0');
+  .version('v1.0.0-beta');
 
 /**
  * List command - Show historical test runs

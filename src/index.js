@@ -263,28 +263,8 @@ function validateK6Data(data) {
   }
 }
 
-/**
- * Helper function to set baseline for future comparisons (Phase 2)
- */
-function setBaseline(runId, baselineName, options = {}) {
-  // : Implement in Phase 2
-  // const config = mergeConfig(DEFAULT_CONFIG, options);
-  // const historyManager = new HistoryManager(config.historyDir);
-  // historyManager.setBaseline(runId, baselineName);
-  throw new Error('setBaseline is not yet implemented (Phase 2 feature)');
-}
 
-/**
- * Helper function to compare multiple test runs (Phase 2)
- */
-function compareReports(runIds, options = {}) {
-  // : Implement in Phase 2
-  // const config = mergeConfig(DEFAULT_CONFIG, options);
-  // const historyManager = new HistoryManager(config.historyDir);
-  // const runs = runIds.map(id => historyManager.getRun(id));
-  // return generateComparisonReport(runs, config);
-  throw new Error('compareReports is not yet implemented (Phase 2 feature)');
-}
+
 
 /**
  * Get version information
@@ -292,19 +272,8 @@ function compareReports(runIds, options = {}) {
 function getVersion() {
   // For ES modules, version should be imported from package.json at build time
   // or hardcoded here. For now, return a default.
-  return '1.0.0';
+  return 'v1.0.0-beta';
 }
-
-// Export main API (CommonJS - commented for ES module compatibility)
-// module.exports = {
-//   htmlReport,
-//   setBaseline,
-//   compareReports,
-//   getVersion
-// };
-//
-// // Default export for ES modules
-// module.exports.default = htmlReport;
 
 // ES module exports
 export {

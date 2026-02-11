@@ -414,13 +414,6 @@ function createErrorRateTrendConfig(historicalData) {
   };
 }
 
-// CommonJS exports (for backward compatibility)
-// module.exports = {
-//   createRequestRateTrendConfig,
-//   createResponseTimeTrendConfig,
-//   createThroughputTrendConfig,
-//   createErrorRateTrendConfig
-// };
 
 // ES module exports (for k6 bundle)
 export {

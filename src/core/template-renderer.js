@@ -281,14 +281,6 @@ function registerHelpers() {
     return (Number(value) > Number(threshold)) ? 'error-color' : 'success-color';
   });
 }
-
-// module.exports = {
-//   renderReport,
-//   prepareTemplateData,
-//   getTemplatePath,
-//   formatTimestamp
-// };
-
 // ES module exports
 export {
   renderReport,

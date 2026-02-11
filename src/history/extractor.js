@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 // Get version from package.json
-let reporterVersion = '1.0.0';
+let reporterVersion = 'v1.0.0-beta';
 try {
   // Try to find package.json from various possible locations
   const possiblePaths = [

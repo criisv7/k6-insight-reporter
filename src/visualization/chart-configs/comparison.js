@@ -682,16 +682,6 @@ function createVUCorrelationConfig(processedData) {
   };
 }
 
-// module.exports = {
-//   createCurrentVsBaselineConfig,
-//   createChecksComparisonConfig,
-//   createMultiRunComparisonConfig,
-//   createUrlPerformanceComparisonConfig,
-//   createUrlErrorBreakdownConfig,
-//   createThresholdBreachAnalysisConfig,
-//   createVUCorrelationConfig
-// };
-
 // ES module exports (for k6 bundle)
 export {
   createCurrentVsBaselineConfig,

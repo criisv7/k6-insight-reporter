@@ -241,15 +241,6 @@ function getAvailableChartIds(processedData, options = {}) {
   return Object.keys(allCharts);
 }
 
-// CommonJS exports (for backward compatibility)
-// module.exports = {
-//   generateChartConfigs,
-//   generateMultiRunComparisonChart,
-//   serializeChartsForHTML,
-//   getChartConfig,
-//   getAvailableChartIds
-// };
-
 // ES module exports (for k6 bundle)
 export {
   generateChartConfigs,

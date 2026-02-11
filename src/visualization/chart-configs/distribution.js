@@ -579,15 +579,6 @@ function createPercentileWaterfallConfig(processedData) {
   };
 }
 
-// module.exports = {
-//   createResponseTimeDistributionConfig,
-//   createRequestsByGroupConfig,
-//   createHttpMetricsConfig,
-//   createThroughputMetricsConfig,
-//   createStatusCodeDistributionConfig,
-//   createRequestDistributionByUrlConfig,
-//   createPercentileWaterfallConfig
-// };
 
 // ES module exports (for k6 bundle)
 export {
