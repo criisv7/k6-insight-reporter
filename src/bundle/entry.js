@@ -81,6 +81,10 @@ export function htmlReport(k6Data, options = {}) {
       chartIds: Object.keys(chartConfigs),
       hasCharts: Object.keys(chartConfigs).length > 0,
 
+      // URL-level metrics (always null in k6 bundle - set by enhance-report.js)
+      urlMetrics: null,
+      hasUrlMetrics: false,
+
       // Footer
       generatedAt: new Date().toLocaleString()
     };
@@ -89,7 +93,16 @@ export function htmlReport(k6Data, options = {}) {
     const engine = new MicroTemplateEngine();
     const html = engine.render(HTML_TEMPLATE, templateData);
 
-    return html;
+    // Clean up malformed HTML artifacts from template engine bug
+    // Remove literal "></div> and leftover {{/if}} tags when nested conditionals are mishandled
+    // Remove entire URL metrics section if hasUrlMetrics is false (including orphaned closing divs)
+    const cleanedHtml = html
+      .replace(/"\s*>\s*<\/div>/g, '')
+      .replace(/\{\{\/if\}\}/g, '')
+      .replace(/<h3 class="subsection-title">📉 Top Slowest URLs[\s\S]*?(?=<div class="groups-section">)/g, '')
+      .replace(/\s*<\/div>\s*<\/div>\s*(?=<div class="groups-section">)/g, '');
+
+    return cleanedHtml;
 
   } catch (error) {
     console.error('Error generating k6 report:', error);

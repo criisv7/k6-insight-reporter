@@ -6,8 +6,12 @@
  * to make it compatible with k6's ES module-only environment
  */
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 function cleanBundle() {
   const bundlePath = path.join(__dirname, '../dist/k6-reporter.bundle.js');

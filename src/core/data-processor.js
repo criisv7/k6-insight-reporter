@@ -67,6 +67,12 @@ function categorizeMetrics(metrics) {
   };
 
   for (const [name, metric] of Object.entries(metrics)) {
+    // Skip metrics with tags (e.g., "http_req_duration{expected_response:true}")
+    // These are k6's automatic tagged variants that duplicate the base metric
+    if (name.includes('{')) {
+      continue;
+    }
+
     const type = getMetricType(metric);
     // Merge name with metric values (handle both old and new formats)
     const values = metric.values || metric;
@@ -127,6 +133,8 @@ function extractKeyMetrics(metrics) {
 
   return {
     avgResponseTime: httpReqDuration?.avg || 0,
+    p50ResponseTime: httpReqDuration?.med || 0,
+    p75ResponseTime: httpReqDuration?.['p(75)'] || 0,
     p90ResponseTime: httpReqDuration?.['p(90)'] || 0,
     p95ResponseTime: httpReqDuration?.['p(95)'] || 0,
     p99ResponseTime: httpReqDuration?.['p(99)'] || 0,
@@ -244,6 +252,30 @@ function processGroups(rootGroup) {
 }
 
 /**
+ * Extract URL and tags from metric name
+ * e.g., "http_req_duration{url:https://example.com,name:My API}"
+ * returns { baseMetric: "http_req_duration", tags: { url: "...", name: "..." } }
+ */
+function parseMetricTags(metricName) {
+  const match = metricName.match(/^([^{]+)(?:\{([^}]+)\})?$/);
+  if (!match) return { baseMetric: metricName, tags: {} };
+
+  const baseMetric = match[1];
+  const tagsString = match[2];
+  const tags = {};
+
+  if (tagsString) {
+    const tagPairs = tagsString.split(',');
+    for (const pair of tagPairs) {
+      const [key, value] = pair.split(':').map(s => s.trim());
+      tags[key] = value;
+    }
+  }
+
+  return { baseMetric, tags };
+}
+
+/**
  * Calculate thresholds status
  */
 function processThresholds(metrics) {
@@ -251,11 +283,15 @@ function processThresholds(metrics) {
     total: 0,
     passed: 0,
     failed: 0,
-    list: []
+    list: [],
+    byUrl: {} // URL-specific thresholds
   };
 
   for (const [metricName, metricData] of Object.entries(metrics)) {
     if (metricData.thresholds) {
+      const { baseMetric, tags } = parseMetricTags(metricName);
+      const url = tags.url || tags.name || null;
+
       for (const [thresholdName, thresholdData] of Object.entries(metricData.thresholds)) {
         thresholds.total++;
         if (thresholdData.ok) {
@@ -264,11 +300,35 @@ function processThresholds(metrics) {
           thresholds.failed++;
         }
 
-        thresholds.list.push({
+        const thresholdEntry = {
           metric: metricName,
+          baseMetric: baseMetric,
           threshold: thresholdName,
-          passed: thresholdData.ok
-        });
+          passed: thresholdData.ok,
+          url: url,
+          tags: tags
+        };
+
+        thresholds.list.push(thresholdEntry);
+
+        // Group by URL if URL tag exists
+        if (url) {
+          if (!thresholds.byUrl[url]) {
+            thresholds.byUrl[url] = {
+              total: 0,
+              passed: 0,
+              failed: 0,
+              thresholds: []
+            };
+          }
+          thresholds.byUrl[url].total++;
+          if (thresholdData.ok) {
+            thresholds.byUrl[url].passed++;
+          } else {
+            thresholds.byUrl[url].failed++;
+          }
+          thresholds.byUrl[url].thresholds.push(thresholdEntry);
+        }
       }
     }
   }
@@ -319,21 +379,28 @@ function calculatePerformanceGrade(keyMetrics) {
   if (keyMetrics.checksPassRate < 95) score -= 20;
   else if (keyMetrics.checksPassRate < 98) score -= 10;
 
+  // Ensure score doesn't go negative
+  score = Math.max(0, score);
+
   // Convert score to grade
-  if (score >= 90) return 'A';
-  if (score >= 80) return 'B';
-  if (score >= 70) return 'C';
-  if (score >= 60) return 'D';
-  return 'F';
+  let grade;
+  if (score >= 90) grade = 'A';
+  else if (score >= 80) grade = 'B';
+  else if (score >= 70) grade = 'C';
+  else if (score >= 60) grade = 'D';
+  else grade = 'F';
+
+  return { grade, score };
 }
 
 /**
  * Main function to process k6 summary data
  * @param {Object} k6Data - Raw data from k6's handleSummary()
  * @param {Object} metadata - Additional metadata (gitCommit, environment, etc.)
+ * @param {Object} options - Processing options (urlMetrics, etc.)
  * @returns {Object} Processed data ready for visualization
  */
-function processK6Data(k6Data, metadata = {}) {
+function processK6Data(k6Data, metadata = {}, options = {}) {
   if (!k6Data || !k6Data.metrics) {
     throw new Error('Invalid k6 data: missing metrics');
   }
@@ -343,7 +410,7 @@ function processK6Data(k6Data, metadata = {}) {
   const groups = processGroups(k6Data.root_group || {});
   const thresholds = processThresholds(k6Data.metrics);
   const status = calculateStatus(keyMetrics, thresholds, groups);
-  const performanceGrade = calculatePerformanceGrade(keyMetrics);
+  const performanceResult = calculatePerformanceGrade(keyMetrics);
 
   return {
     // Metadata
@@ -356,8 +423,8 @@ function processK6Data(k6Data, metadata = {}) {
 
     // Overall status
     status,
-    performanceGrade,
-    overallScore: status === 'PASSED' ? 100 - (performanceGrade.charCodeAt(0) - 65) * 10 : 0,
+    performanceGrade: performanceResult.grade,
+    overallScore: performanceResult.score,
 
     // Key metrics for summary cards
     keyMetrics,
@@ -371,24 +438,13 @@ function processK6Data(k6Data, metadata = {}) {
     // Thresholds
     thresholds,
 
+    // URL-level metrics (if provided)
+    urlMetrics: options.urlMetrics || null,
+
     // Raw data (for advanced use cases)
     raw: k6Data
   };
 }
-
-// CommonJS exports (for backward compatibility)
-module.exports = {
-  processK6Data,
-  categorizeMetrics,
-  extractKeyMetrics,
-  processGroups,
-  countChecksInGroup,
-  processThresholds,
-  calculateStatus,
-  calculatePerformanceGrade,
-  METRIC_TYPES,
-  SPECIAL_METRICS
-};
 
 // ES module exports (for k6 bundle)
 export {

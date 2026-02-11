@@ -488,6 +488,16 @@
         // Chart data injected by the template renderer
         const chartConfigs = {{{chartConfigsJson}}};
 
+        // Configure Chart.js global defaults for dark mode
+        Chart.defaults.color = '#e2e8f0'; // Bright text color
+        Chart.defaults.borderColor = 'rgba(160, 174, 192, 0.2)'; // Subtle border color
+
+        // Configure default font
+        Chart.defaults.font = {
+            family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif",
+            size: 12
+        };
+
         // Initialize all charts
         document.addEventListener('DOMContentLoaded', function() {
             for (const [chartId, config] of Object.entries(chartConfigs)) {

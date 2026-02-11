@@ -18,184 +18,385 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
         }
 
         :root {
-            --primary-color: #4c51bf;
-            --success-color: #48bb78;
-            --error-color: #f56565;
-            --warning-color: #ed8936;
-            --info-color: #4299e1;
-            --background-color: #f7fafc;
-            --card-background: #ffffff;
-            --text-primary: #2d3748;
-            --text-secondary: #718096;
-            --border-color: #e2e8f0;
-            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --primary-light: #3b82f6;
+            --accent: #f59e0b;
+            --accent-dark: #d97706;
+            --success: #10b981;
+            --error: #dc2626;
+            --warning: #f59e0b;
+            --info: #0ea5e9;
+
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --bg-hover: #e2e8f0;
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+
+            --border: #e5e5e5;
+            --border-light: #f5f5f5;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+            --radius-sm: 0.375rem;
+            --radius: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
         }
 
         [data-theme="dark"] {
-            --primary-color: #667eea;
-            --success-color: #48bb78;
-            --error-color: #fc8181;
-            --warning-color: #f6ad55;
-            --info-color: #63b3ed;
-            --background-color: #1a202c;
-            --card-background: #2d3748;
-            --text-primary: #e2e8f0;
-            --text-secondary: #a0aec0;
-            --border-color: #4a5568;
-            --shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.3), 0 1px 2px 0 rgba(0, 0, 0, 0.2);
-            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
-        }
+            --primary: #60a5fa;
+            --primary-dark: #3b82f6;
+            --primary-light: #93c5fd;
+            --accent: #fbbf24;
+            --accent-dark: #f59e0b;
+            --success: #34d399;
+            --error: #f87171;
+            --warning: #fbbf24;
+            --info: #38bdf8;
 
-        [data-theme="dark"] header {
-            background: linear-gradient(135deg, #4c51bf 0%, #6b46c1 100%);
-        }
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --bg-hover: #475569;
 
-        [data-theme="dark"] .metrics-table th {
-            background-color: #374151;
-        }
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-tertiary: #94a3b8;
 
-        [data-theme="dark"] .metrics-table tr:hover {
-            background-color: #374151;
-        }
-
-        [data-theme="dark"] .group-header {
-            background-color: #374151;
-        }
-
-        [data-theme="dark"] .group-header:hover {
-            background-color: #1f2937;
+            --border: #404040;
+            --border-light: #333333;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4), 0 2px 4px -2px rgb(0 0 0 / 0.4);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.4), 0 8px 10px -6px rgb(0 0 0 / 0.4);
         }
 
         body {
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
-            background-color: var(--background-color);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+            background: var(--bg-primary);
             color: var(--text-primary);
             line-height: 1.6;
+            min-height: 100vh;
         }
 
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 60%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .header-title h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-meta {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            font-size: 0.875rem;
+            opacity: 0.95;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.375rem 0.875rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            gap: 0.375rem;
+        }
+
+        .status-badge.passed {
+            background: var(--success);
+            color: white;
+        }
+
+        .status-badge.failed {
+            background: var(--error);
+            color: white;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            z-index: 1000;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xl);
+            padding: 0.25rem;
+            display: flex;
+            gap: 0.25rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .theme-btn {
+            background: transparent;
+            border: none;
+            padding: 0.5rem 0.875rem;
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            font-size: 0.813rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .theme-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .theme-btn.active {
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Tab Navigation */
+        .tab-nav {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 90;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tab-nav-inner {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0.5rem;
+            padding: 0 2rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .tab-nav-inner::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 1.25rem 2rem;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            transition: all 0.2s ease;
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            font-size: 1.125rem;
+            font-weight: 700;
+            border-bottom-color: var(--primary);
+            background: transparent;
+            padding: 1.25rem 2.25rem;
+        }
+
+        .tab-btn.active .tab-icon {
+            font-size: 1.5rem;
+        }
+
+        .tab-icon {
+            font-size: 1.25rem;
+        }
+
+        /* Container */
         .container {
             max-width: 1400px;
             margin: 0 auto;
             padding: 2rem;
         }
 
-        header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            border-radius: 0.5rem;
-            box-shadow: var(--shadow-lg);
+        /* Tab Panes */
+        .tab-pane {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
         }
 
-        header h1 {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 0.5rem;
+        .tab-pane.active {
+            display: block;
         }
 
-        header .meta {
-            display: flex;
-            gap: 2rem;
-            flex-wrap: wrap;
-            font-size: 0.9rem;
-            opacity: 0.9;
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        header .meta-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 0.5rem 1rem;
-            border-radius: 0.25rem;
-            font-weight: 600;
-            font-size: 0.875rem;
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-        }
-
-        .status-badge.passed {
-            background-color: var(--success-color);
-            color: white;
-        }
-
-        .status-badge.failed {
-            background-color: var(--error-color);
-            color: white;
-        }
-
-        .summary-cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
+        /* Cards */
         .card {
-            background: var(--card-background);
-            border-radius: 0.5rem;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
             padding: 1.5rem;
             box-shadow: var(--shadow);
-            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid var(--border);
+            transition: all 0.2s ease;
         }
 
         .card:hover {
-            transform: translateY(-2px);
             box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
         }
 
-        .card-title {
+        /* Summary Cards Grid */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
+            padding: 2rem 2.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            min-height: 160px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .metric-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .metric-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+            border-left-width: 6px;
+        }
+
+        .metric-card:hover::before {
+            opacity: 1;
+        }
+
+        .metric-label {
             font-size: 0.875rem;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--text-secondary);
             text-transform: uppercase;
-            letter-spacing: 0.05em;
-            margin-bottom: 0.5rem;
+            letter-spacing: 0.08em;
+            margin-bottom: 1.25rem;
         }
 
-        .card-value {
-            font-size: 2rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-        }
-
-        .card-label {
-            font-size: 0.875rem;
-            color: var(--text-secondary);
-        }
-
-        .card-trend {
-            display: flex;
-            align-items: center;
-            gap: 0.25rem;
-            font-size: 0.875rem;
-            margin-top: 0.5rem;
-        }
-
-        .card-trend.positive {
-            color: var(--success-color);
-        }
-
-        .card-trend.negative {
-            color: var(--error-color);
-        }
-
-        .charts-section {
-            margin-bottom: 2rem;
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            font-weight: 700;
-            margin-bottom: 1.5rem;
+        .metric-value {
+            font-size: 2.75rem;
+            font-weight: 800;
             color: var(--text-primary);
+            margin-bottom: 0.625rem;
+            line-height: 1;
+            letter-spacing: -0.02em;
         }
 
+        .metric-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Color Utility Classes */
+        .success-color {
+            color: var(--success) !important;
+        }
+
+        .error-color {
+            color: var(--error) !important;
+        }
+
+        .warning-highlight {
+            color: var(--warning) !important;
+            font-weight: 600 !important;
+        }
+
+        .error-highlight {
+            color: var(--error) !important;
+            font-weight: 600 !important;
+        }
+
+        /* Charts Grid */
         .charts-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
@@ -203,89 +404,198 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
             margin-bottom: 2rem;
         }
 
-        .chart-container {
-            background: var(--card-background);
-            border-radius: 0.5rem;
+        .chart-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
             padding: 1.5rem;
             box-shadow: var(--shadow);
-            height: 400px;
+            border: 1px solid var(--border);
         }
 
-        .chart-container.full-width {
+        .chart-card.full-width {
             grid-column: 1 / -1;
         }
 
-        .chart-container canvas {
-            max-height: 100%;
+        .chart-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
         }
 
-        .metrics-table {
-            width: 100%;
-            background: var(--card-background);
-            border-radius: 0.5rem;
+        .chart-container {
+            position: relative;
+            height: 400px;
+        }
+
+        .full-width .chart-container {
+            height: 450px;
+        }
+
+        /* Tables */
+        .table-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
             overflow: hidden;
             box-shadow: var(--shadow);
+            border: 1px solid var(--border);
             margin-bottom: 2rem;
         }
 
-        .metrics-table table {
+        .table-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        table {
             width: 100%;
             border-collapse: collapse;
         }
 
-        .metrics-table th {
-            background-color: #f7fafc;
+        th {
+            background: var(--bg-tertiary);
             padding: 1rem;
             text-align: left;
             font-weight: 600;
-            font-size: 0.875rem;
+            font-size: 0.813rem;
             color: var(--text-secondary);
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            border-bottom: 2px solid var(--border-color);
+            border-bottom: 1px solid var(--border);
         }
 
-        .metrics-table td {
+        td {
             padding: 1rem;
-            border-bottom: 1px solid var(--border-color);
-            font-size: 0.875rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.938rem;
+            color: var(--text-primary);
         }
 
-        .metrics-table tr:hover {
-            background-color: #f7fafc;
+        tr:hover {
+            background: var(--bg-tertiary);
         }
 
-        .metrics-table tr:last-child td {
+        tr:last-child td {
             border-bottom: none;
         }
 
-        .group-section {
-            background: var(--card-background);
-            border-radius: 0.5rem;
+        /* URL Metrics */
+        .url-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+            word-break: break-all;
+            font-size: 0.875rem;
+        }
+
+        .url-method {
+            display: inline-block;
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 0.625rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-badge-inline {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-right: 0.5rem;
+        }
+
+        .status-4xx {
+            background: rgba(245, 158, 11, 0.1);
+            color: var(--warning);
+        }
+
+        .status-5xx {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+        }
+
+        .rank-cell {
+            color: var(--text-tertiary);
+            font-weight: 600;
+            text-align: center;
+            width: 50px;
+        }
+
+        /* Show More Button */
+        .show-more-container {
+            text-align: center;
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+        }
+
+        .show-more-btn {
+            background: var(--primary);
+            color: #ffffff;
+            border: none;
+            padding: 0.625rem 1.5rem;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .show-more-btn:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .show-more-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Groups */
+        .groups-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .group-card {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-lg);
             padding: 1.5rem;
             box-shadow: var(--shadow);
-            margin-bottom: 2rem;
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
         }
 
         .group-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 1rem;
-            background-color: #f7fafc;
-            border-radius: 0.25rem;
             cursor: pointer;
-            margin-bottom: 0.5rem;
-            transition: background-color 0.2s;
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius);
+            transition: all 0.2s ease;
         }
 
         .group-header:hover {
-            background-color: #edf2f7;
+            background: var(--border);
         }
 
         .group-name {
             font-weight: 600;
             font-size: 1rem;
+            color: var(--text-primary);
         }
 
         .group-stats {
@@ -295,17 +605,17 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
         }
 
         .group-stats .passed {
-            color: var(--success-color);
+            color: var(--success);
             font-weight: 600;
         }
 
         .group-stats .failed {
-            color: var(--error-color);
+            color: var(--error);
             font-weight: 600;
         }
 
         .checks-list {
-            padding-left: 2rem;
+            padding: 1rem 0 0 0;
         }
 
         .check-item {
@@ -313,42 +623,68 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
             justify-content: space-between;
             align-items: center;
             padding: 0.75rem 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: var(--radius);
             border-left: 3px solid transparent;
+            background: var(--bg-primary);
         }
 
         .check-item.passed {
-            border-left-color: var(--success-color);
+            border-left-color: var(--success);
         }
 
         .check-item.failed {
-            border-left-color: var(--error-color);
+            border-left-color: var(--error);
         }
 
         .check-name {
             flex: 1;
+            font-size: 0.938rem;
         }
 
         .check-result {
             display: flex;
             gap: 1rem;
             font-size: 0.875rem;
+            font-weight: 600;
         }
 
+        /* Section Headers */
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header {
+            margin-bottom: 2rem;
+        }
+
+        /* Footer */
         footer {
             text-align: center;
             padding: 2rem;
-            color: var(--text-secondary);
+            color: var(--text-tertiary);
             font-size: 0.875rem;
-            border-top: 1px solid var(--border-color);
+            border-top: 1px solid var(--border);
             margin-top: 4rem;
         }
 
+        /* Responsive */
         @media (max-width: 768px) {
             .container {
                 padding: 1rem;
             }
 
-            .summary-cards {
+            .summary-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -356,92 +692,59 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
                 grid-template-columns: 1fr;
             }
 
-            header h1 {
-                font-size: 1.5rem;
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
             }
 
-            header .meta {
-                gap: 1rem;
+            .tab-btn {
+                padding: 1rem 1.5rem;
+                font-size: 0.938rem;
             }
-        }
 
-        .no-data {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-secondary);
-            background: var(--card-background);
-            border-radius: 0.5rem;
-            box-shadow: var(--shadow);
-        }
+            .tab-btn.active {
+                padding: 1rem 1.75rem;
+                font-size: 1rem;
+            }
 
-        /* Theme Toggle Button */
-        .theme-toggle {
-            position: fixed;
-            top: 1rem;
-            right: 1rem;
-            z-index: 1000;
-            background: var(--card-background);
-            border: 1px solid var(--border-color);
-            border-radius: 1.5rem;
-            padding: 0.25rem;
-            display: flex;
-            gap: 0.25rem;
-            box-shadow: var(--shadow);
-            transition: all 0.3s ease;
-        }
-
-        .theme-toggle:hover {
-            box-shadow: var(--shadow-lg);
-            border-color: var(--primary-color);
-        }
-
-        .theme-btn {
-            background: transparent;
-            border: none;
-            padding: 0.4rem 0.7rem;
-            border-radius: 1.25rem;
-            cursor: pointer;
-            font-size: 0.8rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            transition: all 0.2s ease;
-            display: flex;
-            align-items: center;
-            gap: 0.4rem;
-        }
-
-        .theme-btn span:first-child {
-            font-size: 1rem;
-        }
-
-        .theme-btn:hover {
-            background: rgba(76, 81, 191, 0.1);
-            color: var(--text-primary);
-        }
-
-        .theme-btn.active {
-            background: var(--primary-color);
-            color: white;
-            box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
-        }
-
-        @media (max-width: 768px) {
             .theme-toggle {
-                top: 0.75rem;
-                right: 0.75rem;
-                padding: 0.2rem;
-            }
-
-            .theme-btn {
-                padding: 0.35rem 0.6rem;
-                font-size: 0.75rem;
-                gap: 0.3rem;
-            }
-
-            .theme-btn span:first-child {
-                font-size: 0.9rem;
+                top: 0.5rem;
+                right: 0.5rem;
             }
         }
+
+        /* Performance Grade Badge */
+        .grade-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            border-radius: 50%;
+            font-size: 2rem;
+            font-weight: 800;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+
+        .grade-badge::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.3;
+        }
+
+        .grade-A { background: linear-gradient(135deg, #22c55e, #16a34a); color: white; }
+        .grade-B { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; }
+        .grade-C { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+        .grade-D { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
+        .grade-F { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; }
     </style>
 </head>
 <body>
@@ -457,93 +760,151 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
         </button>
     </div>
 
-    <div class="container">
-        <header>
-            <h1>{{testName}}</h1>
-            <div class="meta">
-                <div class="meta-item">
-                    <span>Status:</span>
-                    <span class="status-badge {{#if (eq status 'PASSED')}}passed{{else}}failed{{/if}}">{{status}}</span>
-                </div>
-                <div class="meta-item">
-                    <span>Grade: {{performanceGrade}}</span>
-                </div>
-                <div class="meta-item">
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="header-title">
+                <h1>{{testName}}</h1>
+                <div class="header-meta">
+                    <span>Status: <span class="status-badge {{#if (eq status 'PASSED')}}passed{{else}}failed{{/if}}">{{status}}</span></span>
+                    <span>Grade: <strong>{{performanceGrade}}</strong></span>
                     <span>{{timestamp}}</span>
+                    {{#if environment}}
+                    <span>Environment: <strong>{{environment}}</strong></span>
+                    {{/if}}
                 </div>
-                {{#if environment}}
-                <div class="meta-item">
-                    <span>Environment: {{environment}}</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <nav class="tab-nav">
+        <div class="tab-nav-inner">
+            <button class="tab-btn active" onclick="switchTab('overview')" data-tab="overview">
+                <span class="tab-icon">📊</span>
+                <span>Overview</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('performance')" data-tab="performance">
+                <span class="tab-icon">📈</span>
+                <span>Performance</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('metrics')" data-tab="metrics">
+                <span class="tab-icon">📋</span>
+                <span>Metrics</span>
+            </button>
+            {{#if hasUrlMetrics}}
+            <button class="tab-btn" onclick="switchTab('urls')" data-tab="urls">
+                <span class="tab-icon">🌐</span>
+                <span>URLs</span>
+            </button>
+            {{/if}}
+            {{#if groups}}
+            <button class="tab-btn" onclick="switchTab('checks')" data-tab="checks">
+                <span class="tab-icon">✓</span>
+                <span>Checks</span>
+            </button>
+            {{/if}}
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Overview Tab -->
+        <div class="tab-pane active" id="tab-overview">
+            <div class="summary-grid">
+                <div class="metric-card">
+                    <div class="metric-label">Performance Grade</div>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <span class="grade-badge grade-{{performanceGrade}}">{{performanceGrade}}</span>
+                        <div>
+                            <div class="metric-value" style="font-size: 1.5rem;">{{keyMetrics.totalRequests}}</div>
+                            <div class="metric-subtitle">total requests</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Request Rate</div>
+                    <div class="metric-value">{{formatRate keyMetrics.requestRate}}</div>
+                    <div class="metric-subtitle">requests per second</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Avg Response Time</div>
+                    <div class="metric-value">{{formatDuration keyMetrics.avgResponseTime}}</div>
+                    <div class="metric-subtitle">mean response time</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">p95 Response Time</div>
+                    <div class="metric-value">{{formatDuration keyMetrics.p95ResponseTime}}</div>
+                    <div class="metric-subtitle">95th percentile</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Checks</div>
+                    <div class="metric-value">{{formatPercentage keyMetrics.checksPassRate}}</div>
+                    <div class="metric-subtitle">{{keyMetrics.checksPassed}} passed, {{keyMetrics.checksFailed}} failed</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Error Rate</div>
+                    <div class="metric-value {{errorClass keyMetrics.errorRate 5}}">{{formatPercentage keyMetrics.errorRate}}</div>
+                    <div class="metric-subtitle">{{keyMetrics.errorCount}} errors</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="metric-label">Virtual Users</div>
+                    <div class="metric-value">{{keyMetrics.vusMax}}</div>
+                    <div class="metric-subtitle">max concurrent users</div>
+                </div>
+
+                {{#if hasThresholds}}
+                <div class="metric-card">
+                    <div class="metric-label">Thresholds</div>
+                    <div class="metric-value {{#if (gt thresholds.failed 0)}}error-text{{else}}success-text{{/if}}">
+                        {{thresholds.passed}}/{{thresholds.total}}
+                    </div>
+                    <div class="metric-subtitle">
+                        {{#if (gt thresholds.failed 0)}}
+                        {{thresholds.failed}} breached
+                        {{else}}
+                        all passed
+                        {{/if}}
+                    </div>
                 </div>
                 {{/if}}
-                {{#if gitCommit}}
-                <div class="meta-item">
-                    <span>Commit: {{gitCommit}}</span>
-                </div>
-                {{/if}}
-            </div>
-        </header>
-
-        <div class="summary-cards">
-            <div class="card">
-                <div class="card-title">Total Requests</div>
-                <div class="card-value">{{keyMetrics.totalRequests}}</div>
-                <div class="card-label">total requests made</div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">Request Rate</div>
-                <div class="card-value">{{formatRate keyMetrics.requestRate}}</div>
-                <div class="card-label">requests per second</div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">Average Response Time</div>
-                <div class="card-value">{{formatDuration keyMetrics.avgResponseTime}}</div>
-                <div class="card-label">mean response time</div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">p95 Response Time</div>
-                <div class="card-value">{{formatDuration keyMetrics.p95ResponseTime}}</div>
-                <div class="card-label">95th percentile</div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">Checks</div>
-                <div class="card-value">{{formatPercentage keyMetrics.checksPassRate}}</div>
-                <div class="card-label">{{keyMetrics.checksPassed}} passed, {{keyMetrics.checksFailed}} failed</div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">Error Rate</div>
-                <div class="card-value">{{formatPercentage keyMetrics.errorRate}}</div>
-                <div class="card-label">{{keyMetrics.errorCount}} errors</div>
-            </div>
-
-            <div class="card">
-                <div class="card-title">Virtual Users</div>
-                <div class="card-value">{{keyMetrics.vusMax}}</div>
-                <div class="card-label">max concurrent users</div>
             </div>
         </div>
 
-        {{#if hasCharts}}
-        <div class="charts-section">
-            <h2 class="section-title">Performance Visualizations</h2>
+        <!-- Performance Tab -->
+        <div class="tab-pane" id="tab-performance">
+            {{#if hasCharts}}
+            <div class="section-header">
+                <h2 class="section-title">Performance Visualizations</h2>
+            </div>
             <div class="charts-grid">
                 {{#each chartIds}}
-                <div class="chart-container {{#if (eq this 'responseTimeTrend' 'throughputTrend' 'errorRateTrend')}}full-width{{/if}}">
-                    <canvas id="chart-{{this}}"></canvas>
+                <div class="chart-card {{#if (eq this 'requestRateTrend')}}full-width{{/if}}{{#if (eq this 'responseTimeTrend')}}full-width{{/if}}{{#if (eq this 'throughputTrend')}}full-width{{/if}}{{#if (eq this 'errorRateTrend')}}full-width{{/if}}">
+                    <div class="chart-container">
+                        <canvas id="chart-{{this}}"></canvas>
+                    </div>
                 </div>
                 {{/each}}
             </div>
+            {{else}}
+            <div class="card">
+                <p style="text-align: center; color: var(--text-tertiary); padding: 2rem;">No charts available. Run tests with time-series data for visualizations.</p>
+            </div>
+            {{/if}}
         </div>
-        {{/if}}
 
-        <div class="metrics-section">
-            <h2 class="section-title">Detailed Metrics</h2>
-            <div class="metrics-table">
+        <!-- Metrics Tab -->
+        <div class="tab-pane" id="tab-metrics">
+            <div class="table-card">
+                <div class="table-header">
+                    <h3 class="table-title">Detailed Metrics</h3>
+                </div>
                 <table>
                     <thead>
                         <tr>
@@ -559,7 +920,7 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
                     <tbody>
                         {{#each metrics.trends}}
                         <tr>
-                            <td>{{name}}</td>
+                            <td><strong>{{name}}</strong></td>
                             <td>{{formatValue avg}}</td>
                             <td>{{formatValue min}}</td>
                             <td>{{formatValue med}}</td>
@@ -571,14 +932,322 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
                     </tbody>
                 </table>
             </div>
+
+            <!-- Counter Metrics -->
+            {{#if metrics.counters.length}}
+            <div class="table-card" style="margin-top: 2rem;">
+                <div class="table-header">
+                    <h3 class="table-title">Counter Metrics</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Count</th>
+                            <th>Rate (/s)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each metrics.counters}}
+                        <tr>
+                            <td><strong>{{name}}</strong></td>
+                            <td>{{count}}</td>
+                            <td>{{formatRate rate}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            {{/if}}
+
+            <!-- Rate Metrics -->
+            {{#if metrics.rates.length}}
+            <div class="table-card" style="margin-top: 2rem;">
+                <div class="table-header">
+                    <h3 class="table-title">Rate Metrics</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Rate</th>
+                            <th>Passes</th>
+                            <th>Fails</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each metrics.rates}}
+                        <tr>
+                            <td><strong>{{name}}</strong></td>
+                            <td>
+                                {{#if rate}}
+                                {{formatPercentage (multiply rate 100)}}
+                                {{else}}
+                                {{formatPercentage (multiply value 100)}}
+                                {{/if}}
+                            </td>
+                            <td class="success-text">{{passes}}</td>
+                            <td class="{{#if (gt fails 0)}}error-text{{/if}}">{{fails}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            {{/if}}
+
+            <!-- Gauge Metrics -->
+            {{#if metrics.gauges.length}}
+            <div class="table-card" style="margin-top: 2rem;">
+                <div class="table-header">
+                    <h3 class="table-title">Gauge Metrics</h3>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                            <th>Min</th>
+                            <th>Max</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each metrics.gauges}}
+                        <tr>
+                            <td><strong>{{name}}</strong></td>
+                            <td>{{value}}</td>
+                            <td>{{min}}</td>
+                            <td>{{max}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            {{/if}}
+
+            <!-- Thresholds -->
+            {{#if hasThresholds}}
+            <div class="table-card" style="margin-top: 2rem;">
+                <div class="table-header">
+                    <h3 class="table-title">Thresholds</h3>
+                    <div style="display: flex; gap: 1rem; font-size: 0.9rem;">
+                        <span class="success-text">✓ {{thresholds.passed}} passed</span>
+                        <span class="{{#if (gt thresholds.failed 0)}}error-text{{else}}muted-text{{/if}}">✗ {{thresholds.failed}} failed</span>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>URL / Name</th>
+                            <th>Threshold</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each thresholds.list}}
+                        <tr>
+                            <td><strong>{{baseMetric}}</strong></td>
+                            <td>
+                                {{#if url}}
+                                <div class="url-name">{{url}}</div>
+                                {{else}}
+                                <span style="color: var(--text-muted); font-style: italic;">Global</span>
+                                {{/if}}
+                            </td>
+                            <td><code>{{threshold}}</code></td>
+                            <td>
+                                {{#if passed}}
+                                <span class="status-badge status-passed">✓ PASSED</span>
+                                {{else}}
+                                <span class="status-badge status-failed">✗ FAILED</span>
+                                {{/if}}
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            {{/if}}
         </div>
 
+        <!-- URLs Tab -->
+        {{#if hasUrlMetrics}}
+        <div class="tab-pane" id="tab-urls">
+            <div class="section-header">
+                <h2 class="section-title">URL Performance Analysis</h2>
+            </div>
+
+            <div class="summary-grid" style="margin-bottom: 2rem;">
+                <div class="metric-card">
+                    <div class="metric-label">Total URLs</div>
+                    <div class="metric-value">{{urlMetrics.summary.totalUrls}}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Total Requests</div>
+                    <div class="metric-value">{{urlMetrics.summary.totalRequests}}</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">URLs with Errors</div>
+                    <div class="metric-value {{errorClass urlMetrics.summary.urlsWithErrors 0}}">{{urlMetrics.summary.urlsWithErrors}}</div>
+                </div>
+            </div>
+
+            {{#if urlMetrics.urls.length}}
+            <div class="table-card">
+                <div class="table-header">
+                    <h3 class="table-title">📉 Top Slowest URLs (by p95 Response Time)</h3>
+                </div>
+                <table id="slowest-urls-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>URL / Name</th>
+                            <th>Requests</th>
+                            <th>Avg (ms)</th>
+                            <th>p50 (ms)</th>
+                            <th>p90 (ms)</th>
+                            <th>p95 (ms)</th>
+                            <th>p99 (ms)</th>
+                            <th>Max (ms)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each urlMetrics.urls}}
+                        <tr class="url-row" data-index="{{@index}}" style="{{#if (gt @index 4)}}display: none;{{/if}}">
+                            <td class="rank-cell">{{inc @index}}</td>
+                            <td>
+                                <div class="url-name">{{name}}</div>
+                                <span class="url-method">{{method}}</span>
+                            </td>
+                            <td>{{totalRequests}}</td>
+                            <td>{{formatNumber responseTime.avg}}</td>
+                            <td>{{formatNumber responseTime.p50}}</td>
+                            <td>{{formatNumber responseTime.p90}}</td>
+                            <td {{#if (gt responseTime.p95 500)}}class="warning-highlight"{{/if}}>{{formatNumber responseTime.p95}}</td>
+                            <td>{{formatNumber responseTime.p99}}</td>
+                            <td>{{formatNumber responseTime.max}}</td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                {{#if (gt urlMetrics.urls.length 5)}}
+                <div class="show-more-container">
+                    <button class="show-more-btn" onclick="toggleUrlRows('slowest-urls-table', 5)" data-expanded="false">
+                        Show More ({{sub urlMetrics.urls.length 5}} more)
+                    </button>
+                </div>
+                {{/if}}
+            </div>
+            {{/if}}
+
+            {{#if (gt urlMetrics.summary.urlsWith4xx 0)}}
+            <div class="table-card" style="margin-top: 2rem;">
+                <div class="table-header">
+                    <h3 class="table-title">⚠️ Top URLs with 4xx Errors</h3>
+                </div>
+                <table id="urls-4xx-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>URL / Name</th>
+                            <th>4xx Count</th>
+                            <th>Total Requests</th>
+                            <th>Error Rate</th>
+                            <th>Status Codes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each urlMetrics.urlsWith4xx}}
+                        <tr class="url-row" data-index="{{@index}}" style="{{#if (gt @index 4)}}display: none;{{/if}}">
+                            <td class="rank-cell">{{inc @index}}</td>
+                            <td>
+                                <div class="url-name">{{name}}</div>
+                                <span class="url-method">{{method}}</span>
+                            </td>
+                            <td class="warning-highlight">{{errors.4xx}}</td>
+                            <td>{{totalRequests}}</td>
+                            <td>{{formatPercentage errors.rate}}</td>
+                            <td>
+                                {{#each statuses}}
+                                {{#if (eq (substring @key 0 1) "4")}}
+                                <span class="status-badge-inline status-4xx">{{@key}}: {{this}}</span>
+                                {{/if}}
+                                {{/each}}
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                {{#if (gt urlMetrics.urlsWith4xx.length 5)}}
+                <div class="show-more-container">
+                    <button class="show-more-btn" onclick="toggleUrlRows('urls-4xx-table', 5)" data-expanded="false">
+                        Show More ({{sub urlMetrics.urlsWith4xx.length 5}} more)
+                    </button>
+                </div>
+                {{/if}}
+            </div>
+            {{/if}}
+
+            {{#if (gt urlMetrics.summary.urlsWith5xx 0)}}
+            <div class="table-card" style="margin-top: 2rem;">
+                <div class="table-header">
+                    <h3 class="table-title">🔴 Top URLs with 5xx Errors</h3>
+                </div>
+                <table id="urls-5xx-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th>URL / Name</th>
+                            <th>5xx Count</th>
+                            <th>Total Requests</th>
+                            <th>Error Rate</th>
+                            <th>Status Codes</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#each urlMetrics.urlsWith5xx}}
+                        <tr class="url-row" data-index="{{@index}}" style="{{#if (gt @index 4)}}display: none;{{/if}}">
+                            <td class="rank-cell">{{inc @index}}</td>
+                            <td>
+                                <div class="url-name">{{name}}</div>
+                                <span class="url-method">{{method}}</span>
+                            </td>
+                            <td class="error-highlight">{{errors.5xx}}</td>
+                            <td>{{totalRequests}}</td>
+                            <td>{{formatPercentage errors.rate}}</td>
+                            <td>
+                                {{#each statuses}}
+                                {{#if (eq (substring @key 0 1) "5")}}
+                                <span class="status-badge-inline status-5xx">{{@key}}: {{this}}</span>
+                                {{/if}}
+                                {{/each}}
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+                {{#if (gt urlMetrics.urlsWith5xx.length 5)}}
+                <div class="show-more-container">
+                    <button class="show-more-btn" onclick="toggleUrlRows('urls-5xx-table', 5)" data-expanded="false">
+                        Show More ({{sub urlMetrics.urlsWith5xx.length 5}} more)
+                    </button>
+                </div>
+                {{/if}}
+            </div>
+            {{/if}}
+        </div>
+        {{/if}}
+
+        <!-- Checks Tab -->
         {{#if groups}}
-        <div class="groups-section">
-            <h2 class="section-title">Test Groups & Checks</h2>
+        <div class="tab-pane" id="tab-checks">
+            <div class="groups-container">
+                <div class="section-header">
+                    <h2 class="section-title">Test Groups & Checks</h2>
+                </div>
             {{#each groups}}
-            <div class="group-section">
-                <div class="group-header">
+            <div class="group-card">
+                <div class="group-header" onclick="toggleGroup(this)">
                     <div class="group-name">{{name}}</div>
                     <div class="group-stats">
                         <span class="passed">✓ {{totalPasses}}</span>
@@ -587,7 +1256,7 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
                     </div>
                 </div>
                 {{#if checks}}
-                <div class="checks-list">
+                <div class="checks-list" style="display: none;">
                     {{#each checks}}
                     <div class="check-item {{#if (gt fails 0)}}failed{{else}}passed{{/if}}">
                         <div class="check-name">{{name}}</div>
@@ -602,6 +1271,7 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
                 {{/if}}
             </div>
             {{/each}}
+            </div>
         </div>
         {{/if}}
 
@@ -613,26 +1283,87 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.0/dist/chartjs-plugin-zoom.min.js"></script>
     <script>
+        // Tab Switching
+        function switchTab(tabName) {
+            // Hide all tab panes
+            document.querySelectorAll('.tab-pane').forEach(pane => {
+                pane.classList.remove('active');
+            });
+
+            // Remove active class from all tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab pane
+            document.getElementById('tab-' + tabName).classList.add('active');
+
+            // Add active class to selected tab button
+            document.querySelector('[data-tab="' + tabName + '"]').classList.add('active');
+        }
+
+        // Toggle Group
+        function toggleGroup(header) {
+            const checksList = header.nextElementSibling;
+            if (checksList && checksList.classList.contains('checks-list')) {
+                checksList.style.display = checksList.style.display === 'none' ? 'block' : 'none';
+            }
+        }
+
+        // Toggle URL Rows
+        function toggleUrlRows(tableId, minRows) {
+            const table = document.getElementById(tableId);
+            const button = event.currentTarget;
+            const isExpanded = button.getAttribute('data-expanded') === 'true';
+            const rows = table.querySelectorAll('.url-row');
+
+            rows.forEach((row, index) => {
+                if (isExpanded) {
+                    row.style.display = index < minRows ? '' : 'none';
+                } else {
+                    row.style.display = '';
+                }
+            });
+
+            button.setAttribute('data-expanded', !isExpanded);
+            button.textContent = isExpanded ?
+                \`Show More (\${rows.length - minRows} more)\` :
+                'Show Less';
+        }
+
         // Chart data injected by the template renderer
         const chartConfigs = {{{chartConfigsJson}}};
 
+        // Configure Chart.js global defaults based on initial theme
+        function setChartDefaults() {
+            const root = document.documentElement;
+            const styles = getComputedStyle(root);
+            const textColor = styles.getPropertyValue('--text-primary').trim() || '#1a202c';
+            const borderColor = styles.getPropertyValue('--border').trim() || 'rgba(0, 0, 0, 0.1)';
+
+            Chart.defaults.color = textColor;
+            Chart.defaults.borderColor = borderColor;
+            Chart.defaults.font = {
+                family: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif",
+                size: 12
+            };
+        }
+
         // Initialize all charts
         document.addEventListener('DOMContentLoaded', function() {
+            setChartDefaults();
+
             for (const [chartId, config] of Object.entries(chartConfigs)) {
                 const canvas = document.getElementById('chart-' + chartId);
                 if (canvas) {
-                    // Process callback functions that were serialized as strings
                     processCallbacks(config);
-
                     new Chart(canvas, config);
                 }
             }
 
-            // Mark charts as loaded (for PDF export)
             document.body.classList.add('charts-loaded');
         });
 
-        // Helper function to restore callback functions from strings
         function processCallbacks(obj) {
             if (typeof obj !== 'object' || obj === null) return;
 
@@ -648,17 +1379,12 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
                 }
             }
         }
-    </script>
 
-    <!-- Theme Toggle Script -->
-    <script>
         // Theme management
         function setTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('k6-report-theme', theme);
             updateThemeButtons(theme);
-
-            // Update Chart.js charts to use new theme colors
             updateChartThemes(theme);
         }
 
@@ -673,36 +1399,26 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
         }
 
         function updateChartThemes(theme) {
-            // Get computed CSS variables for the current theme
             const root = document.documentElement;
             const styles = getComputedStyle(root);
 
             const textColor = styles.getPropertyValue('--text-primary').trim();
-            const borderColor = styles.getPropertyValue('--border-color').trim();
+            const borderColor = styles.getPropertyValue('--border').trim();
 
-            // Update all Chart.js instances
             if (window.Chart && Chart.instances) {
                 Object.values(Chart.instances).forEach(chart => {
-                    // Update text colors
                     if (chart.options.plugins?.legend?.labels) {
                         chart.options.plugins.legend.labels.color = textColor;
                     }
                     if (chart.options.plugins?.title) {
                         chart.options.plugins.title.color = textColor;
                     }
-                    if (chart.options.plugins?.subtitle) {
-                        chart.options.plugins.subtitle.color = textColor;
-                    }
-
-                    // Update scale colors
                     if (chart.options.scales) {
                         Object.values(chart.options.scales).forEach(scale => {
                             if (scale.ticks) scale.ticks.color = textColor;
                             if (scale.grid) scale.grid.color = borderColor;
                         });
                     }
-
-                    // Redraw chart
                     chart.update();
                 });
             }

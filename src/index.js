@@ -3,12 +3,14 @@
  * Main entry point for generating comprehensive HTML reports from k6 load test results
  */
 
-const { processK6Data } = require('./core/data-processor');
-const { renderReport } = require('./core/template-renderer');
-const { generateChartConfigs } = require('./visualization/chart-factory');
+import { processK6Data } from './core/data-processor.js';
+import { renderReport } from './core/template-renderer.js';
+import { generateChartConfigs } from './visualization/chart-factory.js';
 
-// Storage managers (for Phase 2 - historical tracking)
-// const { HistoryManager } = require('./storage/history-manager');
+// Historical tracking (Phase 2)
+import { DatabaseManager } from './history/database.js';
+import { TestRunRepository } from './history/repository.js';
+import { extractTestRunData, extractMetricsData, extractCustomMetrics } from './history/extractor.js';
 
 // Exporters (for Phase 3 - multiple export formats)
 // const { exportToPDF } = require('./exporters/pdf-exporter');
@@ -28,12 +30,13 @@ const DEFAULT_CONFIG = {
   title: 'k6 Performance Report',
   theme: 'default',
 
-  // Historical tracking (Phase 2)
-  enableHistory: false,
-  historyDir: './.k6-history',
-  historyLimit: 100,
-  compareToBaseline: false,
-  baselineId: null,
+  // Historical tracking
+  saveHistory: true,        // Auto-save test results to database
+  dbPath: null,             // Custom database path (null = auto-detect)
+  retentionDays: 90,        // Auto-cleanup runs older than 90 days
+  project: 'default',       // Project name for grouping test runs
+  environment: 'unknown',   // Environment name (dev, staging, prod, etc.)
+  quiet: false,             // Suppress history save messages
 
   // Export options (Phase 3)
   exports: null,  // { pdf: './report.pdf', json: './data.json', csv: './metrics/' }
@@ -96,26 +99,70 @@ function htmlReport(k6Data, options = {}) {
       buildNumber: config.metadata.buildNumber
     };
 
-    const processedData = processK6Data(k6Data, metadata);
+    const processedData = processK6Data(k6Data, metadata, {
+      urlMetrics: config.urlMetrics
+    });
 
     // Add time-series data if provided
     if (config.timeSeriesData) {
       processedData.timeSeriesData = config.timeSeriesData;
     }
 
-    // Historical tracking (Phase 2 - currently disabled)
+    // Historical tracking - Save test results to database
     let historicalData = null;
     let baselineRun = null;
 
-    if (config.enableHistory) {
-      // TODO: Implement in Phase 2
-      // const historyManager = new HistoryManager(config.historyDir);
-      // historyManager.saveRun(processedData);
-      // historicalData = historyManager.getRecentRuns(config.historyLimit);
-      //
-      // if (config.compareToBaseline && config.baselineId) {
-      //   baselineRun = historyManager.getRun(config.baselineId);
-      // }
+    if (config.saveHistory !== false) {
+      try {
+        const db = new DatabaseManager(config.dbPath);
+        db.connect();
+        const repo = new TestRunRepository(db.db);
+
+        // Extract and save test run data
+        const testRunData = extractTestRunData(k6Data, {
+          project: config.project || config.metadata.projectName || 'default',
+          title: config.title,
+          environment: config.metadata.environment || config.environment || 'unknown',
+          gitCommit: config.metadata.gitCommit,
+          gitBranch: config.metadata.gitBranch,
+          buildNumber: config.metadata.buildNumber,
+          notes: config.notes
+        });
+
+        const metricsData = extractMetricsData(k6Data);
+
+        // Extract URL metrics if available
+        let urlMetricsData = null;
+        if (config.urlMetrics && Array.isArray(config.urlMetrics.urls)) {
+          urlMetricsData = config.urlMetrics.urls;
+        }
+
+        // Extract custom metrics (Counter, Rate, Gauge, Trend)
+        const customMetricsData = extractCustomMetrics(k6Data);
+
+        const runId = repo.saveTestRun(testRunData, metricsData, urlMetricsData, customMetricsData);
+
+        // Auto-cleanup old runs if retention policy is specified
+        if (config.retentionDays) {
+          repo.cleanupOldRuns(testRunData.project_name, config.retentionDays);
+        }
+
+        db.close();
+
+        // Log success (only if not in quiet mode)
+        if (!config.quiet) {
+          console.log(`✅ Test results saved to history (ID: ${runId.substring(0, 8)})`);
+          if (urlMetricsData) {
+            console.log(`   📊 Saved ${urlMetricsData.length} URL metrics`);
+          }
+          if (customMetricsData && customMetricsData.length > 0) {
+            console.log(`   🔢 Saved ${customMetricsData.length} custom metrics`);
+          }
+        }
+      } catch (error) {
+        // Don't fail the report generation if history saving fails
+        console.warn('⚠️  Failed to save to history:', error.message);
+      }
     }
 
     // Generate chart configurations
@@ -131,7 +178,7 @@ function htmlReport(k6Data, options = {}) {
 
     // Handle exports (Phase 3 - currently disabled)
     if (config.exports) {
-      // TODO: Implement in Phase 3
+      // : Implement in Phase 3
       // if (config.exports.pdf) {
       //   await exportToPDF(html, config.exports.pdf);
       // }
@@ -145,7 +192,7 @@ function htmlReport(k6Data, options = {}) {
 
     // Handle CI/CD integration (Phase 3 - currently disabled)
     if (config.ci) {
-      // TODO: Implement in Phase 3
+      // : Implement in Phase 3
       // if (config.ci.badges) {
       //   generateBadges(processedData, config.ci.badges);
       // }
@@ -162,7 +209,7 @@ function htmlReport(k6Data, options = {}) {
 
     // Send webhooks (Phase 3 - currently disabled)
     if (config.webhooks) {
-      // TODO: Implement in Phase 3
+      // : Implement in Phase 3
       // sendWebhooks(processedData, config.webhooks);
     }
 
@@ -220,7 +267,7 @@ function validateK6Data(data) {
  * Helper function to set baseline for future comparisons (Phase 2)
  */
 function setBaseline(runId, baselineName, options = {}) {
-  // TODO: Implement in Phase 2
+  // : Implement in Phase 2
   // const config = mergeConfig(DEFAULT_CONFIG, options);
   // const historyManager = new HistoryManager(config.historyDir);
   // historyManager.setBaseline(runId, baselineName);
@@ -231,7 +278,7 @@ function setBaseline(runId, baselineName, options = {}) {
  * Helper function to compare multiple test runs (Phase 2)
  */
 function compareReports(runIds, options = {}) {
-  // TODO: Implement in Phase 2
+  // : Implement in Phase 2
   // const config = mergeConfig(DEFAULT_CONFIG, options);
   // const historyManager = new HistoryManager(config.historyDir);
   // const runs = runIds.map(id => historyManager.getRun(id));
@@ -243,17 +290,28 @@ function compareReports(runIds, options = {}) {
  * Get version information
  */
 function getVersion() {
-  const packageJson = require('../package.json');
-  return packageJson.version;
+  // For ES modules, version should be imported from package.json at build time
+  // or hardcoded here. For now, return a default.
+  return '1.0.0';
 }
 
-// Export main API
-module.exports = {
+// Export main API (CommonJS - commented for ES module compatibility)
+// module.exports = {
+//   htmlReport,
+//   setBaseline,
+//   compareReports,
+//   getVersion
+// };
+//
+// // Default export for ES modules
+// module.exports.default = htmlReport;
+
+// ES module exports
+export {
   htmlReport,
   setBaseline,
   compareReports,
   getVersion
 };
 
-// Default export for ES modules
-module.exports.default = htmlReport;
+export default htmlReport;

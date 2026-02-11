@@ -78,10 +78,7 @@ function createChecksPassRateGaugeConfig(processedData) {
 function createOverallStatusGaugeConfig(processedData) {
   const status = processedData.status;
   const grade = processedData.performanceGrade;
-
-  // Create a gauge showing overall performance
-  const gradeValue = grade.charCodeAt(0) - 65; // A=0, B=1, C=2, D=3, F=5
-  const score = 100 - (gradeValue * 20);
+  const score = processedData.overallScore || 0;
 
   return {
     type: 'doughnut',
@@ -125,10 +122,14 @@ function createOverallStatusGaugeConfig(processedData) {
           callbacks: {
             label: function(context) {
               if (context.dataIndex === 0) {
-                const remaining = 100 - score;
+                // Get score from chart data
+                const scoreValue = context.chart.data.datasets[0].data[0];
+                const remaining = 100 - scoreValue;
+                // Get grade and status from subtitle text (stored in options)
+                const subtitleText = context.chart.options.plugins.subtitle.text;
                 return [
-                  'Grade: ' + grade,
-                  'Score: ' + score + '/100',
+                  subtitleText,
+                  'Score: ' + scoreValue + '/100',
                   'Remaining: ' + remaining + '/100'
                 ];
               }
@@ -200,6 +201,9 @@ function createThresholdStatusGaugeConfig(processedData) {
             label: function(context) {
               const label = context.label || '';
               const value = context.parsed;
+              // Calculate total from the dataset to avoid scope issues
+              const datasetValues = context.chart.data.datasets[0].data;
+              const total = datasetValues.reduce((a, b) => a + b, 0);
               const percentage = ((value / total) * 100).toFixed(1);
               return label + ': ' + value + ' (' + percentage + '%)';
             }
@@ -217,26 +221,28 @@ function createThresholdStatusGaugeConfig(processedData) {
 }
 
 /**
- * Create VU utilization gauge
+ * Create VU utilization gauge - shows peak VUs reached during test
  */
 function createVUUtilizationGaugeConfig(processedData) {
   const metrics = processedData.keyMetrics;
-  const currentVUs = metrics.vus;
   const maxVUs = metrics.vusMax;
 
   if (maxVUs === 0) {
     return null;
   }
 
-  const utilized = currentVUs;
-  const available = maxVUs - currentVUs;
+  // Show peak VUs as a simple single-value gauge
+  // Using 100 as a reference scale for visualization
+  const peakVUs = maxVUs;
+  const displayValue = Math.min(peakVUs, 100); // Cap at 100 for display
+  const remaining = 100 - displayValue;
 
   return {
     type: 'doughnut',
     data: {
-      labels: ['Utilized', 'Available'],
+      labels: ['Peak VUs', 'Scale'],
       datasets: [{
-        data: [utilized, available],
+        data: [displayValue, remaining],
         backgroundColor: [
           'rgba(153, 102, 255, 0.8)',
           'rgba(201, 203, 207, 0.3)'
@@ -254,25 +260,27 @@ function createVUUtilizationGaugeConfig(processedData) {
       plugins: {
         title: {
           display: true,
-          text: 'Virtual Users',
+          text: 'Peak Virtual Users',
           font: { size: 16, weight: 'bold' }
         },
         legend: {
-          display: true,
-          position: 'bottom'
+          display: false
         },
         tooltip: {
           callbacks: {
             label: function(context) {
-              const label = context.label || '';
-              const value = context.parsed;
-              return label + ': ' + value + ' VUs';
+              if (context.dataIndex === 0) {
+                // Get peak VUs from subtitle text
+                const subtitleText = context.chart.options.plugins.subtitle.text;
+                return subtitleText;
+              }
+              return '';
             }
           }
         },
         subtitle: {
           display: true,
-          text: currentVUs + ' / ' + maxVUs + ' VUs',
+          text: peakVUs + ' VUs (Peak)',
           font: { size: 14 },
           padding: { top: 10 }
         }
@@ -281,12 +289,12 @@ function createVUUtilizationGaugeConfig(processedData) {
   };
 }
 
-module.exports = {
-  createChecksPassRateGaugeConfig,
-  createOverallStatusGaugeConfig,
-  createThresholdStatusGaugeConfig,
-  createVUUtilizationGaugeConfig
-};
+// module.exports = {
+//   createChecksPassRateGaugeConfig,
+//   createOverallStatusGaugeConfig,
+//   createThresholdStatusGaugeConfig,
+//   createVUUtilizationGaugeConfig
+// };
 
 // ES module exports (for k6 bundle)
 export {

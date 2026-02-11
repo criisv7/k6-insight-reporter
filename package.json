@@ -1,15 +1,18 @@
 {
   "name": "k6-html-reporter",
   "version": "1.0.0",
+  "type": "module",
   "description": "Comprehensive k6 HTML reporter with interactive visualizations, historical tracking, and CI/CD integration",
-  "main": "dist/index.js",
+  "main": "dist/index.cjs",
   "module": "dist/index.esm.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "k6-html-reporter": "./bin/cli.js"
+    "k6-html-reporter": "./bin/cli.js",
+    "k6-with-trends": "./bin/k6-with-trends"
   },
   "files": [
     "dist",
+    "src",
     "bin",
     "README.md",
     "LICENSE"
@@ -36,9 +39,14 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
+    "better-sqlite3": "^12.5.0",
     "chart.js": "^4.4.0",
     "chartjs-plugin-zoom": "^2.0.0",
-    "handlebars": "^4.7.8"
+    "cli-table3": "^0.6.5",
+    "commander": "^14.0.2",
+    "handlebars": "^4.7.8",
+    "inquirer": "^13.1.0",
+    "uuid": "^13.0.0"
   },
   "peerDependencies": {
     "puppeteer": ">=21.0.0"

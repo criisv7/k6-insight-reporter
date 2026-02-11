@@ -72,6 +72,10 @@ function prepareTemplateData(processedData, chartConfigs, options) {
     thresholds: processedData.thresholds,
     hasThresholds: processedData.thresholds && processedData.thresholds.total > 0,
 
+    // URL-level metrics
+    urlMetrics: processedData.urlMetrics,
+    hasUrlMetrics: processedData.urlMetrics && processedData.urlMetrics.urls && processedData.urlMetrics.urls.length > 0,
+
     // Charts
     chartConfigsJson,
     chartIds: Object.keys(chartConfigs),
@@ -154,6 +158,12 @@ function registerHelpers() {
     return `${value.toFixed(1)}%`;
   });
 
+  // Alias for formatPercentage
+  Handlebars.registerHelper('formatPercent', function(value) {
+    if (value === undefined || value === null) return 'N/A';
+    return `${value.toFixed(1)}%`;
+  });
+
   // Format rate (per second)
   Handlebars.registerHelper('formatRate', function(rate) {
     if (rate === undefined || rate === null) return 'N/A';
@@ -172,6 +182,30 @@ function registerHelpers() {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   });
 
+  // Format timestamp
+  Handlebars.registerHelper('formatTimestamp', function(timestamp) {
+    if (!timestamp) return 'N/A';
+    const date = new Date(timestamp);
+    return date.toLocaleString('en-US', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    });
+  });
+
+  // Subtraction helper
+  Handlebars.registerHelper('sub', function(a, b) {
+    return a - b;
+  });
+
+  // Multiply helper
+  Handlebars.registerHelper('multiply', function(a, b) {
+    return a * b;
+  });
+
   // Format generic value
   Handlebars.registerHelper('formatValue', function(value) {
     if (value === undefined || value === null) return 'N/A';
@@ -179,6 +213,25 @@ function registerHelpers() {
       return value.toFixed(2);
     }
     return value;
+  });
+
+  // Format number with precision
+  Handlebars.registerHelper('formatNumber', function(value, precision) {
+    if (value === undefined || value === null) return 'N/A';
+    if (typeof value !== 'number') return value;
+    const digits = precision !== undefined ? precision : 2;
+    return value.toFixed(digits);
+  });
+
+  // Increment helper for ranking
+  Handlebars.registerHelper('inc', function(value) {
+    return parseInt(value) + 1;
+  });
+
+  // Substring helper
+  Handlebars.registerHelper('substring', function(str, start, end) {
+    if (!str) return '';
+    return str.substring(start, end);
   });
 
   // Lookup helper for dynamic property access
@@ -219,9 +272,25 @@ function registerHelpers() {
         return options.inverse(this);
     }
   });
+
+  // Safe conditional class helper
+  Handlebars.registerHelper('errorClass', function(value, threshold) {
+    if (value === undefined || value === null || threshold === undefined || threshold === null) {
+      return 'success-color';
+    }
+    return (Number(value) > Number(threshold)) ? 'error-color' : 'success-color';
+  });
 }
 
-module.exports = {
+// module.exports = {
+//   renderReport,
+//   prepareTemplateData,
+//   getTemplatePath,
+//   formatTimestamp
+// };
+
+// ES module exports
+export {
   renderReport,
   prepareTemplateData,
   getTemplatePath,

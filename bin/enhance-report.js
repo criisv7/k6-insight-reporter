@@ -11,12 +11,12 @@
  * 4. Preserves all existing report content
  */
 
-const fs = require('fs');
-const path = require('path');
-const readline = require('readline');
+import fs from 'fs';
+import path from 'path';
+import readline from 'readline';
 
 /**
- * Process k6 NDJSON metrics to extract time-series data
+ * Process k6 JSON metrics to extract time-series data
  */
 async function processTimeSeriesMetrics(metricsFile) {
   console.log('  📊 Processing time-series metrics...');
@@ -130,6 +130,116 @@ async function processTimeSeriesMetrics(metricsFile) {
 }
 
 /**
+ * Process URL-level metrics from k6 NDJSON output
+ */
+async function processUrlMetrics(metricsFile) {
+  console.log('  🔗 Processing URL-level metrics...');
+
+  const fileStream = fs.createReadStream(metricsFile);
+  const rl = readline.createInterface({
+    input: fileStream,
+    crlfDelay: Infinity
+  });
+
+  // Store metrics grouped by URL
+  const urlData = {};
+
+  for await (const line of rl) {
+    if (!line.trim()) continue;
+
+    try {
+      const metric = JSON.parse(line);
+
+      // Skip non-Point types
+      if (metric.type !== 'Point') continue;
+
+      // Extract URL from tags (k6 uses 'name' tag for URL labels)
+      const urlName = metric.data?.tags?.name;
+      if (!urlName) continue;
+
+      // Initialize URL data structure
+      if (!urlData[urlName]) {
+        urlData[urlName] = {
+          url: urlName,
+          requests: 0,
+          durations: [],
+          status4xx: 0,
+          status5xx: 0
+        };
+      }
+
+      // Track HTTP request counts
+      if (metric.metric === 'http_reqs') {
+        urlData[urlName].requests++;
+      }
+
+      // Track response times
+      if (metric.metric === 'http_req_duration' && metric.data?.value != null) {
+        urlData[urlName].durations.push(metric.data.value);
+      }
+
+      // Track error status codes
+      if (metric.metric === 'http_reqs' && metric.data?.tags?.status) {
+        const status = parseInt(metric.data.tags.status);
+        if (status >= 400 && status < 500) {
+          urlData[urlName].status4xx++;
+        } else if (status >= 500) {
+          urlData[urlName].status5xx++;
+        }
+      }
+    } catch (e) {
+      // Skip invalid JSON lines
+    }
+  }
+
+  // Calculate statistics for each URL
+  const urlMetrics = Object.values(urlData).map(data => {
+    if (data.durations.length === 0) {
+      return {
+        url: data.url,
+        requests: data.requests,
+        avg: 0,
+        p50: 0,
+        p90: 0,
+        p95: 0,
+        p99: 0,
+        max: 0,
+        status4xx: data.status4xx,
+        status5xx: data.status5xx
+      };
+    }
+
+    // Sort durations for percentile calculation
+    const sorted = data.durations.sort((a, b) => a - b);
+    const len = sorted.length;
+
+    const avg = sorted.reduce((a, b) => a + b, 0) / len;
+    const p50 = sorted[Math.floor(len * 0.50)];
+    const p90 = sorted[Math.floor(len * 0.90)];
+    const p95 = sorted[Math.floor(len * 0.95)];
+    const p99 = sorted[Math.floor(len * 0.99)];
+    const max = sorted[len - 1];
+
+    return {
+      url: data.url,
+      requests: data.requests,
+      avg: parseFloat(avg.toFixed(2)),
+      p50: parseFloat(p50.toFixed(2)),
+      p90: parseFloat(p90.toFixed(2)),
+      p95: parseFloat(p95.toFixed(2)),
+      p99: parseFloat(p99.toFixed(2)),
+      max: parseFloat(max.toFixed(2)),
+      status4xx: data.status4xx,
+      status5xx: data.status5xx
+    };
+  });
+
+  console.log(`     ✓ Processed ${urlMetrics.length} unique URLs`);
+
+  return urlMetrics;
+}
+
+/**
  * Generate request rate trend chart config
  */
 function createRequestRateTrendConfig(timeSeriesData) {
@@ -226,9 +336,23 @@ function createRequestRateTrendConfig(timeSeriesData) {
 }
 
 /**
- * Inject time-series chart into HTML report
+ * Escape HTML special characters
  */
-function enhanceReport(htmlContent, chartConfig) {
+function escapeHtml(text) {
+  const map = {
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#039;'
+  };
+  return text.replace(/[&<>"']/g, m => map[m]);
+}
+
+/**
+ * Inject time-series chart and URL metrics into HTML report
+ */
+function enhanceReport(htmlContent, chartConfig, urlMetrics = null) {
   console.log('  🔧 Injecting time-series chart into report...');
 
   // Find the chartConfigs object in the HTML
@@ -278,6 +402,172 @@ function enhanceReport(htmlContent, chartConfig) {
     console.log('     ✓ Time-series chart config updated');
   }
 
+  // Inject URL metrics tables if available
+  if (urlMetrics && urlMetrics.length > 0) {
+    console.log('  🔗 Injecting URL-level metrics...');
+
+    // Sort URLs by p95 response time (descending) for "Top Slowest URLs"
+    const slowestUrls = [...urlMetrics].sort((a, b) => b.p95 - a.p95);
+
+    // Filter URLs with 4xx errors
+    const urlsWith4xx = urlMetrics.filter(u => u.status4xx > 0)
+      .sort((a, b) => b.status4xx - a.status4xx);
+
+    // Filter URLs with 5xx errors
+    const urlsWith5xx = urlMetrics.filter(u => u.status5xx > 0)
+      .sort((a, b) => b.status5xx - a.status5xx);
+
+    // Generate HTML for slowest URLs table
+    const slowestUrlsHtml = slowestUrls.slice(0, 20).map((url, idx) => `
+                        <tr class="url-row" data-index="${idx}" style="${idx >= 5 ? 'display: none;' : ''}">
+                            <td class="rank-cell">${idx + 1}</td>
+                            <td class="url-cell">${escapeHtml(url.url)}</td>
+                            <td class="number-cell">${url.requests}</td>
+                            <td class="number-cell">${url.avg.toFixed(2)}</td>
+                            <td class="number-cell">${url.p50.toFixed(2)}</td>
+                            <td class="number-cell">${url.p90.toFixed(2)}</td>
+                            <td class="number-cell highlight">${url.p95.toFixed(2)}</td>
+                            <td class="number-cell">${url.p99.toFixed(2)}</td>
+                            <td class="number-cell">${url.max.toFixed(2)}</td>
+                        </tr>`).join('');
+
+    // Generate HTML for 4xx errors table
+    const urls4xxHtml = urlsWith4xx.slice(0, 20).map((url, idx) => `
+                        <tr class="url-row" data-index="${idx}" style="${idx >= 5 ? 'display: none;' : ''}">
+                            <td class="rank-cell">${idx + 1}</td>
+                            <td class="url-cell">${escapeHtml(url.url)}</td>
+                            <td class="number-cell">${url.requests}</td>
+                            <td class="number-cell error">${url.status4xx}</td>
+                            <td class="number-cell">${((url.status4xx / url.requests) * 100).toFixed(1)}%</td>
+                            <td class="number-cell">${url.avg.toFixed(2)}</td>
+                            <td class="number-cell">${url.p95.toFixed(2)}</td>
+                            <td class="number-cell">${url.max.toFixed(2)}</td>
+                        </tr>`).join('');
+
+    // Generate HTML for 5xx errors table
+    const urls5xxHtml = urlsWith5xx.slice(0, 20).map((url, idx) => `
+                        <tr class="url-row" data-index="${idx}" style="${idx >= 5 ? 'display: none;' : ''}">
+                            <td class="rank-cell">${idx + 1}</td>
+                            <td class="url-cell">${escapeHtml(url.url)}</td>
+                            <td class="number-cell">${url.requests}</td>
+                            <td class="number-cell error">${url.status5xx}</td>
+                            <td class="number-cell">${((url.status5xx / url.requests) * 100).toFixed(1)}%</td>
+                            <td class="number-cell">${url.avg.toFixed(2)}</td>
+                            <td class="number-cell">${url.p95.toFixed(2)}</td>
+                            <td class="number-cell">${url.max.toFixed(2)}</td>
+                        </tr>`).join('');
+
+    // Replace slowest URLs table body
+    enhancedHtml = enhancedHtml.replace(
+      /(<table class="metrics-table" id="slowest-urls-table">[\s\S]*?<tbody>)([\s\S]*?)(<\/tbody>)/,
+      `$1${slowestUrlsHtml}$3`
+    );
+
+    // Handle 4xx errors section
+    if (urlsWith4xx.length > 0) {
+      const has4xxTable = enhancedHtml.includes('urls-4xx-table');
+
+      if (has4xxTable) {
+        // Replace existing table body
+        enhancedHtml = enhancedHtml.replace(
+          /(<table class="metrics-table" id="urls-4xx-table">[\s\S]*?<tbody>)([\s\S]*?)(<\/tbody>)/,
+          `$1${urls4xxHtml}$3`
+        );
+      } else {
+        // Inject entire 4xx section after slowest URLs section
+        const section4xxHtml = `
+            <h3 class="subsection-title">⚠️ Top URLs with 4xx Errors</h3>
+            <div class="table-container">
+                <table class="metrics-table" id="urls-4xx-table">
+                    <thead>
+                        <tr>
+                            <th class="rank-header">#</th>
+                            <th>URL / Name</th>
+                            <th>Requests</th>
+                            <th>4xx Count</th>
+                            <th>Error Rate</th>
+                            <th>Avg (ms)</th>
+                            <th>p95 (ms)</th>
+                            <th>Max (ms)</th>
+                        </tr>
+                    </thead>
+                    <tbody>${urls4xxHtml}
+                    </tbody>
+                </table>
+                ${urlsWith4xx.length > 5 ? `<div class="show-more-container">
+                    <button class="show-more-btn" onclick="toggleUrlRows('urls-4xx-table', 5, 20)" data-expanded="false">
+                        <span class="show-more-text">Show More (${Math.min(15, urlsWith4xx.length - 5)} more)</span>
+                        <span class="show-less-text" style="display: none;">Show Less</span>
+                    </button>
+                </div>` : ''}
+            </div>
+`;
+        // Insert after slowest URLs section
+        enhancedHtml = enhancedHtml.replace(
+          /(<h3 class="subsection-title">📉 Top Slowest URLs[\s\S]*?<\/div>\s*<\/div>)/,
+          `$1\n${section4xxHtml}`
+        );
+      }
+    }
+
+    // Handle 5xx errors section
+    if (urlsWith5xx.length > 0) {
+      const has5xxTable = enhancedHtml.includes('urls-5xx-table');
+
+      if (has5xxTable) {
+        // Replace existing table body
+        enhancedHtml = enhancedHtml.replace(
+          /(<table class="metrics-table" id="urls-5xx-table">[\s\S]*?<tbody>)([\s\S]*?)(<\/tbody>)/,
+          `$1${urls5xxHtml}$3`
+        );
+      } else {
+        // Inject entire 5xx section after 4xx section (or slowest URLs if no 4xx)
+        const section5xxHtml = `
+            <h3 class="subsection-title">🔴 Top URLs with 5xx Errors</h3>
+            <div class="table-container">
+                <table class="metrics-table" id="urls-5xx-table">
+                    <thead>
+                        <tr>
+                            <th class="rank-header">#</th>
+                            <th>URL / Name</th>
+                            <th>Requests</th>
+                            <th>5xx Count</th>
+                            <th>Error Rate</th>
+                            <th>Avg (ms)</th>
+                            <th>p95 (ms)</th>
+                            <th>Max (ms)</th>
+                        </tr>
+                    </thead>
+                    <tbody>${urls5xxHtml}
+                    </tbody>
+                </table>
+                ${urlsWith5xx.length > 5 ? `<div class="show-more-container">
+                    <button class="show-more-btn" onclick="toggleUrlRows('urls-5xx-table', 5, 20)" data-expanded="false">
+                        <span class="show-more-text">Show More (${Math.min(15, urlsWith5xx.length - 5)} more)</span>
+                        <span class="show-less-text" style="display: none;">Show Less</span>
+                    </button>
+                </div>` : ''}
+            </div>
+`;
+        // Insert after last URL section
+        if (enhancedHtml.includes('urls-4xx-table')) {
+          enhancedHtml = enhancedHtml.replace(
+            /(urls-4xx-table[\s\S]*?<\/div>\s*<\/div>)/,
+            `$1\n${section5xxHtml}`
+          );
+        } else {
+          enhancedHtml = enhancedHtml.replace(
+            /(<h3 class="subsection-title">📉 Top Slowest URLs[\s\S]*?<\/div>\s*<\/div>)/,
+            `$1\n${section5xxHtml}`
+          );
+        }
+      }
+    }
+
+    console.log(`     ✓ Injected ${urlMetrics.length} URL metrics`);
+    console.log(`        Slowest: ${slowestUrls.length}, 4xx: ${urlsWith4xx.length}, 5xx: ${urlsWith5xx.length}`);
+  }
+
   return enhancedHtml;
 }
 
@@ -310,25 +600,37 @@ async function main() {
     // Process time-series data
     const timeSeriesData = await processTimeSeriesMetrics(metricsFile);
 
+    // Process URL-level metrics
+    const urlMetrics = await processUrlMetrics(metricsFile);
+
     // Generate chart config
     const chartConfig = createRequestRateTrendConfig(timeSeriesData);
 
-    if (!chartConfig) {
-      console.log('  ⚠️  No time-series data available, skipping enhancement');
+    if (!chartConfig && (!urlMetrics || urlMetrics.length === 0)) {
+      console.log('  ⚠️  No time-series or URL data available, skipping enhancement');
       return;
     }
 
     // Read HTML report
     const htmlContent = fs.readFileSync(reportFile, 'utf-8');
 
-    // Enhance report with time-series
-    const enhancedHtml = enhanceReport(htmlContent, chartConfig);
+    // Clean up malformed HTML artifact from template engine bug
+    // Remove literal "></div> that appears when nested conditionals are mishandled
+    const cleanedHtml = htmlContent.replace(/"\s*>\s*<\/div>/g, '');
+
+    // Enhance report with time-series and URL metrics
+    const enhancedHtml = enhanceReport(cleanedHtml, chartConfig, urlMetrics);
 
     // Write enhanced report
     fs.writeFileSync(reportFile, enhancedHtml);
 
-    console.log(`  ✓ Report enhanced with time-series chart`);
-    console.log(`     Duration: ${timeSeriesData.durationSeconds}s, Data points: ${timeSeriesData.timeSeries.length}`);
+    console.log(`  ✓ Report enhanced successfully`);
+    if (timeSeriesData) {
+      console.log(`     Duration: ${timeSeriesData.durationSeconds}s, Data points: ${timeSeriesData.timeSeries.length}`);
+    }
+    if (urlMetrics && urlMetrics.length > 0) {
+      console.log(`     URL metrics: ${urlMetrics.length} unique URLs`);
+    }
 
   } catch (error) {
     console.error('Error enhancing report:', error.message);

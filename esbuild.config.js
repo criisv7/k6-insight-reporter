@@ -1,7 +1,12 @@
-const esbuild = require('esbuild');
-const fs = require('fs');
-const path = require('path');
-const { execSync } = require('child_process');
+import esbuild from 'esbuild';
+import fs from 'fs';
+import path from 'path';
+import { execSync } from 'child_process';
+import { fileURLToPath } from 'url';
+
+// Get __dirname equivalent in ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const isWatch = process.argv.includes('--watch');
 
@@ -27,7 +32,7 @@ const buildOptions = {
 // Build CommonJS version (for Node.js CLI)
 const cjsBuild = {
   ...buildOptions,
-  outfile: 'dist/index.js',
+  outfile: 'dist/index.cjs',
   format: 'cjs'
 };
 
@@ -98,7 +103,7 @@ async function build() {
       execSync('node scripts/clean-k6-bundle.js', { stdio: 'inherit' });
 
       console.log('\n✓ Build completed successfully!');
-      console.log('  - CommonJS: dist/index.js');
+      console.log('  - CommonJS: dist/index.cjs');
       console.log('  - ES Module: dist/index.esm.js');
       console.log('  - k6 Bundle: dist/k6-reporter.bundle.js');
 

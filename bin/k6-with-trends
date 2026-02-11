@@ -10,8 +10,15 @@
 
 set -e
 
-# Get the directory where this script is located
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Get the directory where this script is located (resolve symlinks)
+SCRIPT_PATH="${BASH_SOURCE[0]}"
+# Follow symlinks to find the real script location
+while [ -L "$SCRIPT_PATH" ]; do
+  SCRIPT_DIR="$(cd -P "$(dirname "$SCRIPT_PATH")" && pwd)"
+  SCRIPT_PATH="$(readlink "$SCRIPT_PATH")"
+  [[ $SCRIPT_PATH != /* ]] && SCRIPT_PATH="$SCRIPT_DIR/$SCRIPT_PATH"
+done
+SCRIPT_DIR="$(cd -P "$(dirname "$SCRIPT_PATH")" && pwd)"
 
 # Check if k6 is installed
 if ! command -v k6 &> /dev/null; then
@@ -30,46 +37,49 @@ if [ $# -eq 0 ]; then
     exit 1
 fi
 
-# Temporary file for time-series metrics (hidden with dot prefix)
+# Temporary files (hidden with dot prefix)
 METRICS_FILE=".metrics-temp.json"
+SUMMARY_FILE=".summary-temp.json"
 
 # Default output file (can be overridden by user)
 REPORT_FILE="report.html"
 
-# Run k6 with JSON output for time-series data
+# Run k6 with JSON output for time-series and summary export
 echo "🚀 Running k6 with time-series data collection..."
 echo ""
 
-k6 run "$@" --out json="$METRICS_FILE"
+# Run k6 and capture exit code, but continue even if it fails (e.g., threshold failures)
+set +e
+k6 run "$@" --summary-export="$SUMMARY_FILE" --out json="$METRICS_FILE"
+K6_EXIT_CODE=$?
+set -e
 
 echo ""
 
-# Check if report was generated
-if [ ! -f "$REPORT_FILE" ]; then
-    echo "⚠️  Warning: report.html was not generated"
-    echo "   Make sure your test script uses htmlReport() in handleSummary()"
-
+# Check if summary file was generated
+if [ ! -f "$SUMMARY_FILE" ]; then
+    echo "⚠️  Warning: summary.json was not generated"
     # Clean up metrics file
     if [ -f "$METRICS_FILE" ]; then
         rm -f "$METRICS_FILE"
     fi
-
-    exit 0
+    exit 1
 fi
 
 # Check if metrics file exists
 if [ ! -f "$METRICS_FILE" ]; then
-    echo "⚠️  Warning: Metrics file not found, skipping time-series enhancement"
-    exit 0
+    echo "⚠️  Warning: Metrics file not found, generating basic report"
+    node "$SCRIPT_DIR/cli.js" "$SUMMARY_FILE" -o "$REPORT_FILE"
+else
+    # Generate report with URL metrics using CLI
+    echo "📊 Generating report with time-series and URL metrics..."
+    node "$SCRIPT_DIR/cli.js" "$SUMMARY_FILE" -o "$REPORT_FILE" --url-metrics "$METRICS_FILE"
 fi
 
-# Enhance report with time-series data
-echo "📊 Enhancing report with time-series charts..."
-node "$SCRIPT_DIR/enhance-report.js" "$REPORT_FILE" "$METRICS_FILE"
-
-# Clean up temporary metrics file
-rm -f "$METRICS_FILE"
+# Clean up temporary files
+rm -f "$METRICS_FILE" "$SUMMARY_FILE"
 
 echo ""
-echo "✅ Complete! Report enhanced with time-series data"
-echo "   Open $REPORT_FILE to view the results"
+
+# Exit with k6's exit code so CI/CD knows if thresholds failed
+exit $K6_EXIT_CODE

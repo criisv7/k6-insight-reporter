@@ -5,13 +5,38 @@
  * Generate HTML reports from k6 summary.json files
  */
 
-const { htmlReport } = require('../dist/index.js');
-const fs = require('fs');
-const path = require('path');
-const { execSync } = require('child_process');
+import fs from 'fs';
+import path from 'path';
+import { execSync } from 'child_process';
+import { spawn } from 'child_process';
+import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
+
+const require = createRequire(import.meta.url);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Load CommonJS module
+const { htmlReport } = require('../dist/index.cjs');
 
 // Parse command line arguments
 const args = process.argv.slice(2);
+
+// Handle history subcommand
+if (args[0] === 'history') {
+  // Delegate to history CLI
+  const historyArgs = args.slice(1); // Remove 'history' from args
+
+  const child = spawn('node', [path.join(__dirname, 'cli-history.js'), ...historyArgs], {
+    stdio: 'inherit'
+  });
+
+  child.on('exit', (code) => {
+    process.exit(code || 0);
+  });
+
+  // Don't exit here - wait for child process to complete
+}
 
 function printHelp() {
   console.log(`
@@ -19,6 +44,7 @@ k6-html-reporter - Generate beautiful HTML reports from k6 test results
 
 Usage:
   k6-html-reporter <input.json> [options]
+  k6-html-reporter history <command> [options]
 
 Arguments:
   input.json              Path to k6 summary.json file (required)
@@ -28,11 +54,22 @@ Options:
   -t, --title <title>     Report title (default: "k6 Performance Report")
   --theme <theme>         Theme: default, dark, minimal (default: default)
   --metrics <file>        Time-series metrics file (metrics-processed.json)
+  --url-metrics <file>    URL-level metrics from k6 --out json=file.json
   --env <environment>     Environment name (e.g., production, staging)
   --commit <hash>         Git commit hash
   --branch <branch>       Git branch name
   --build <number>        Build number
+  --project <name>        Project name for history grouping (default: default)
+  --save-history          Save test results to history database (default: true)
+  --no-save-history       Disable saving to history database
+  --retention <days>      Retention period in days (default: 90)
   -h, --help              Show this help message
+
+History Commands:
+  history list            List historical test runs
+  history info            Show database information
+  history clear           Clear historical data
+  history export          Export history to JSON
 
 Examples:
   # Basic usage
@@ -43,6 +80,9 @@ Examples:
 
   # With metadata
   k6-html-reporter summary.json --env production --commit abc123
+
+  # View test history
+  k6-html-reporter history list --project my-api
 
   # Use with k6
   k6 run test.js --summary-export=summary.json && k6-html-reporter summary.json
@@ -56,7 +96,11 @@ function parseArgs(args) {
     title: 'k6 Performance Report',
     theme: 'default',
     metrics: null,
-    metadata: {}
+    urlMetrics: null,
+    metadata: {},
+    project: 'default',
+    saveHistory: true,
+    retentionDays: 90
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -92,6 +136,11 @@ function parseArgs(args) {
         i++;
         break;
 
+      case '--url-metrics':
+        config.urlMetrics = next;
+        i++;
+        break;
+
       case '--env':
         config.metadata.environment = next;
         i++;
@@ -112,6 +161,24 @@ function parseArgs(args) {
         i++;
         break;
 
+      case '--project':
+        config.project = next;
+        i++;
+        break;
+
+      case '--save-history':
+        config.saveHistory = true;
+        break;
+
+      case '--no-save-history':
+        config.saveHistory = false;
+        break;
+
+      case '--retention':
+        config.retentionDays = parseInt(next, 10);
+        i++;
+        break;
+
       default:
         if (!arg.startsWith('-') && !config.input) {
           config.input = arg;
@@ -122,7 +189,7 @@ function parseArgs(args) {
   return config;
 }
 
-function main() {
+async function main() {
   const config = parseArgs(args);
 
   // Validate input
@@ -139,8 +206,6 @@ function main() {
   }
 
   try {
-    console.log(`\n📊 Generating k6 HTML report...\n`);
-
     // Read k6 data
     const k6Data = JSON.parse(fs.readFileSync(config.input, 'utf-8'));
 
@@ -177,12 +242,43 @@ function main() {
       }
     }
 
+    // Process URL metrics and time-series if provided
+    let urlMetricsData = null;
+    if (config.urlMetrics) {
+      if (fs.existsSync(config.urlMetrics)) {
+        console.log(`🔗 Processing URL-level metrics...`);
+        // Dynamic import for ES modules
+        const { parseUrlMetrics } = await import('../dist/url-metrics-parser.js');
+        urlMetricsData = await parseUrlMetrics(config.urlMetrics);
+        console.log(`✅ Found ${urlMetricsData.summary.totalUrls} unique URLs with ${urlMetricsData.summary.totalRequests} total requests\n`);
+
+        // Also process time-series data from the same file if not already loaded
+        if (!timeSeriesData) {
+          console.log(`📈 Processing time-series data...`);
+          try {
+            const { parseTimeSeriesMetrics } = await import('../dist/timeseries-parser.js');
+            timeSeriesData = await parseTimeSeriesMetrics(config.urlMetrics);
+            console.log(`✅ Time-series data processed (${timeSeriesData.duration.durationSeconds}s duration)\n`);
+          } catch (error) {
+            console.warn(`⚠️  Could not process time-series data: ${error.message}\n`);
+          }
+        }
+      } else {
+        console.warn(`⚠️  URL metrics file not found: ${config.urlMetrics}`);
+      }
+    }
+
     // Generate report
     const html = htmlReport(k6Data, {
       title: config.title,
       theme: config.theme,
       metadata: config.metadata,
-      timeSeriesData: timeSeriesData
+      timeSeriesData: timeSeriesData,
+      urlMetrics: urlMetricsData,
+      project: config.project,
+      saveHistory: config.saveHistory,
+      retentionDays: config.retentionDays,
+      environment: config.metadata.environment
     });
 
     // Write output
@@ -202,8 +298,6 @@ function main() {
     const size = (fs.statSync(config.output).size / 1024).toFixed(2);
 
     console.log(`✅ Report generated successfully!\n`);
-    console.log(`   Input:  ${path.resolve(config.input)}`);
-    console.log(`   Output: ${outputPath} (${size} KB)`);
     console.log(`   Title:  ${config.title}`);
     if (config.metadata.environment) {
       console.log(`   Env:    ${config.metadata.environment}`);
@@ -220,4 +314,10 @@ function main() {
   }
 }
 
-main();
+// Only run main if not handling history command
+if (args[0] !== 'history') {
+  main().catch(error => {
+    console.error('Fatal error:', error);
+    process.exit(1);
+  });
+}

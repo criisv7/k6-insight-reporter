@@ -73,6 +73,49 @@ function addSingleRunCharts(charts, processedData, chartTypes) {
     if (throughputMetricsConfig) {
       charts.throughputMetrics = throughputMetricsConfig;
     }
+
+    // Status Code Distribution
+    const statusCodeDistConfig = distributionConfigs.createStatusCodeDistributionConfig(processedData);
+    if (statusCodeDistConfig) {
+      charts.statusCodeDistribution = statusCodeDistConfig;
+    }
+
+    // Request Distribution by URL
+    if (processedData.urlMetrics && processedData.urlMetrics.urls) {
+      const requestDistByUrlConfig = distributionConfigs.createRequestDistributionByUrlConfig(processedData);
+      if (requestDistByUrlConfig) {
+        charts.requestDistributionByUrl = requestDistByUrlConfig;
+      }
+    }
+
+    // Percentile Waterfall
+    const percentileWaterfallConfig = distributionConfigs.createPercentileWaterfallConfig(processedData);
+    if (percentileWaterfallConfig) {
+      charts.percentileWaterfall = percentileWaterfallConfig;
+    }
+  }
+
+  // URL-specific charts
+  if (processedData.urlMetrics && processedData.urlMetrics.urls) {
+    // URL Performance Comparison
+    const urlPerformanceConfig = comparisonConfigs.createUrlPerformanceComparisonConfig(processedData);
+    if (urlPerformanceConfig) {
+      charts.urlPerformanceComparison = urlPerformanceConfig;
+    }
+
+    // URL Error Breakdown
+    const urlErrorBreakdownConfig = comparisonConfigs.createUrlErrorBreakdownConfig(processedData);
+    if (urlErrorBreakdownConfig) {
+      charts.urlErrorBreakdown = urlErrorBreakdownConfig;
+    }
+  }
+
+  // Threshold Breach Analysis
+  if (processedData.thresholds && processedData.thresholds.total > 0) {
+    const thresholdBreachConfig = comparisonConfigs.createThresholdBreachAnalysisConfig(processedData);
+    if (thresholdBreachConfig) {
+      charts.thresholdBreachAnalysis = thresholdBreachConfig;
+    }
   }
 
   // Gauge charts
@@ -199,13 +242,13 @@ function getAvailableChartIds(processedData, options = {}) {
 }
 
 // CommonJS exports (for backward compatibility)
-module.exports = {
-  generateChartConfigs,
-  generateMultiRunComparisonChart,
-  serializeChartsForHTML,
-  getChartConfig,
-  getAvailableChartIds
-};
+// module.exports = {
+//   generateChartConfigs,
+//   generateMultiRunComparisonChart,
+//   serializeChartsForHTML,
+//   getChartConfig,
+//   getAvailableChartIds
+// };
 
 // ES module exports (for k6 bundle)
 export {
