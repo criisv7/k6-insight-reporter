@@ -62,6 +62,34 @@ const k6BundleBuild = {
   }
 };
 
+// Build URL metrics parser (for CLI)
+const urlMetricsParserBuild = {
+  entryPoints: ['src/core/url-metrics-parser.js'],
+  bundle: true,
+  platform: 'node',
+  target: 'node16',
+  format: 'esm',
+  outfile: 'dist/url-metrics-parser.js',
+  external: [],
+  sourcemap: false,
+  minify: false,
+  logLevel: 'error'
+};
+
+// Build time-series parser (for CLI)
+const timeseriesParserBuild = {
+  entryPoints: ['src/core/timeseries-parser.js'],
+  bundle: true,
+  platform: 'node',
+  target: 'node16',
+  format: 'esm',
+  outfile: 'dist/timeseries-parser.js',
+  external: [],
+  sourcemap: false,
+  minify: false,
+  logLevel: 'error'
+};
+
 async function build() {
   try {
     // Ensure dist directory exists
@@ -84,10 +112,14 @@ async function build() {
       const cjsContext = await esbuild.context(cjsBuild);
       const esmContext = await esbuild.context(esmBuild);
       const k6Context = await esbuild.context(k6BundleBuild);
+      const urlMetricsContext = await esbuild.context(urlMetricsParserBuild);
+      const timeseriesContext = await esbuild.context(timeseriesParserBuild);
 
       await cjsContext.watch();
       await esmContext.watch();
       await k6Context.watch();
+      await urlMetricsContext.watch();
+      await timeseriesContext.watch();
 
       console.log('Watching for changes...');
     } else {
@@ -95,7 +127,9 @@ async function build() {
       await Promise.all([
         esbuild.build(cjsBuild),
         esbuild.build(esmBuild),
-        esbuild.build(k6BundleBuild)
+        esbuild.build(k6BundleBuild),
+        esbuild.build(urlMetricsParserBuild),
+        esbuild.build(timeseriesParserBuild)
       ]);
 
       // Clean k6 bundle (remove CommonJS exports for k6 compatibility)
@@ -106,6 +140,8 @@ async function build() {
       console.log('  - CommonJS: dist/index.cjs');
       console.log('  - ES Module: dist/index.esm.js');
       console.log('  - k6 Bundle: dist/k6-reporter.bundle.js');
+      console.log('  - URL Metrics Parser: dist/url-metrics-parser.js');
+      console.log('  - Time-series Parser: dist/timeseries-parser.js');
 
       // Show bundle size
       const bundleSize = fs.statSync('dist/k6-reporter.bundle.js').size;

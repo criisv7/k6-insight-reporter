@@ -272,7 +272,7 @@ function validateK6Data(data) {
 function getVersion() {
   // For ES modules, version should be imported from package.json at build time
   // or hardcoded here. For now, return a default.
-  return '1.0.0-beta';
+  return '1.0.2-beta';
 }
 
 // ES module exports
