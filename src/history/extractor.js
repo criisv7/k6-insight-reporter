@@ -15,7 +15,7 @@ try {
   for (const packageJsonPath of possiblePaths) {
     if (fs.existsSync(packageJsonPath)) {
       const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, 'utf-8'));
-      if (packageJson.name === 'k6-html-reporter') {
+      if (packageJson.name === 'k6-insight-reporter') {
         reporterVersion = packageJson.version;
         break;
       }

@@ -1,5 +1,5 @@
 {
-  "name": "k6-html-reporter",
+  "name": "k6-insight-reporter",
   "version": "1.0.0",
   "type": "module",
   "description": "Comprehensive k6 HTML reporter with interactive visualizations, historical tracking, and CI/CD integration",
@@ -7,7 +7,7 @@
   "module": "dist/index.esm.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "k6-html-reporter": "./bin/cli.js",
+    "k6-insight-reporter": "./bin/cli.js",
     "k6-with-trends": "./bin/k6-with-trends"
   },
   "files": [

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * CLI tool for k6-html-reporter
+ * CLI tool for k6-insight-reporter
  * Generate HTML reports from k6 summary.json files
  */
 
@@ -40,11 +40,11 @@ if (args[0] === 'history') {
 
 function printHelp() {
   console.log(`
-k6-html-reporter - Generate beautiful HTML reports from k6 test results
+k6-insight-reporter - Generate beautiful HTML reports from k6 test results
 
 Usage:
-  k6-html-reporter <input.json> [options]
-  k6-html-reporter history <command> [options]
+  k6-insight-reporter <input.json> [options]
+  k6-insight-reporter history <command> [options]
 
 Arguments:
   input.json              Path to k6 summary.json file (required)
@@ -73,19 +73,19 @@ History Commands:
 
 Examples:
   # Basic usage
-  k6-html-reporter summary.json
+  k6-insight-reporter summary.json
 
   # Custom output and title
-  k6-html-reporter summary.json -o my-report.html -t "API Load Test"
+  k6-insight-reporter summary.json -o my-report.html -t "API Load Test"
 
   # With metadata
-  k6-html-reporter summary.json --env production --commit abc123
+  k6-insight-reporter summary.json --env production --commit abc123
 
   # View test history
-  k6-html-reporter history list --project my-api
+  k6-insight-reporter history list --project my-api
 
   # Use with k6
-  k6 run test.js --summary-export=summary.json && k6-html-reporter summary.json
+  k6 run test.js --summary-export=summary.json && k6-insight-reporter summary.json
 `);
 }
 

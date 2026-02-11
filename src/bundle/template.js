@@ -1276,7 +1276,7 @@ export const HTML_TEMPLATE = `<!DOCTYPE html>
         {{/if}}
 
         <footer>
-            <p>Generated with k6-html-reporter • {{generatedAt}}</p>
+            <p>Generated with k6-insight-reporter • {{generatedAt}}</p>
         </footer>
     </div>
 
