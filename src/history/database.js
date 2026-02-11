@@ -20,7 +20,7 @@ export class DatabaseManager {
   getDefaultPath() {
     // CI environment - use local path for artifacts
     if (process.env.CI) {
-      const dir = path.join(process.cwd(), '.k6-reporter');
+      const dir = path.join(process.cwd(), '.k6-insight-reporter');
       if (!fs.existsSync(dir)) {
         fs.mkdirSync(dir, { recursive: true });
       }
@@ -28,7 +28,7 @@ export class DatabaseManager {
     }
 
     // Local development - use home directory
-    const homeDir = path.join(os.homedir(), '.k6-reporter');
+    const homeDir = path.join(os.homedir(), '.k6-insight-reporter');
     if (!fs.existsSync(homeDir)) {
       fs.mkdirSync(homeDir, { recursive: true });
     }
@@ -87,7 +87,6 @@ export class DatabaseManager {
     const currentVersion = this.getSchemaVersion();
 
     if (currentVersion < SCHEMA_VERSION) {
-      console.log(`Migrating database from v${currentVersion} to v${SCHEMA_VERSION}...`);
 
       for (let version = currentVersion + 1; version <= SCHEMA_VERSION; version++) {
         if (MIGRATIONS[version]) {
